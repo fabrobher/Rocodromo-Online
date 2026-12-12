@@ -1,57 +1,159 @@
 @startuml
-
+top to bottom direction
+title Rocódromo · Diagrama de capas
 hide circle
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
 
-
-package " Presentation Layer " as Presentation {
-    hide members
-    class WelcomeController
-    class UserController
-    class OwnerController
-    class PetController
-    class VisitController
-    class VetController
+package "Presentación" as Presentacion #eff6ff {
+  class AuthController
+  class UserProfileController
+  class UserRestController
+  class PlayerRestController
+  class MatchController
+  class GameboardController
+  class CurrentRestController
+  class ExceptionHandlerController <<RestControllerAdvice>>
+  AuthController -[hidden]right- UserProfileController
+  UserProfileController -[hidden]right- UserRestController
+  UserRestController -[hidden]right- PlayerRestController
+  PlayerRestController -[hidden]right- MatchController
+  MatchController -[hidden]right- GameboardController
+  GameboardController -[hidden]right- CurrentRestController
+  CurrentRestController -[hidden]right- ExceptionHandlerController
 }
 
-package " Business Logic Layer " as BusinessLogic {
-    hide members
-    class AuthoritiesService
-    class UserService
-    class OwnerService
-    class PetService
-    class VisitService
-    class VetService
+package "Lógica de negocio" as Logica #f5f3ff {
+  class AuthService
+  class AuthoritiesService
+  class UserDetailsServiceImpl
+  class UserService
+  class PlayerService
+  class MatchService
+  class GameboardService
+  class RopeService
+  class HoldService
+  class StageService
+  class SectionService
+  AuthService -[hidden]right- AuthoritiesService
+  AuthoritiesService -[hidden]right- UserDetailsServiceImpl
+  UserDetailsServiceImpl -[hidden]right- UserService
+  UserService -[hidden]right- PlayerService
+  PlayerService -[hidden]right- MatchService
+  MatchService -[hidden]right- GameboardService
+  GameboardService -[hidden]right- RopeService
+  RopeService -[hidden]right- HoldService
+  HoldService -[hidden]right- StageService
+  StageService -[hidden]right- SectionService
 }
 
-package " Resources Layer " as Resources {
-    hide attributes
-    interface AuthoritiesRepository 
-    interface UserRepository 
-    interface PetRepository
-    interface VisitRepository {
-        List<Visit> findVisitByPetId(Integer PetId)
-    }
-    interface OwnerRepository {
-        List<Owner> findByLastName(String lastname)
-    }
+package "Persistencia" as Persistencia #ecfdf5 {
+  interface AuthoritiesRepository {
+    Optional<Authorities> findByName(String authority)
+  }
+  interface UserRepository {
+    Optional<User> findByUsername(String username)
+    Boolean existsByUsername(String username)
+    Iterable<User> findAllByAuthority(String auth)
+  }
+  interface PlayerRepository {
+    List<Player> findAll()
+    Optional<Player> findByPlayerId(Integer id)
+    Optional<Player> findByPlayerName(String username)
+    Optional<Player> findByUser(User user)
+    Optional<Player> findByUsernameAndMatchCode(String username, String matchCode)
+    void deleteByUserId(Integer userId)
+    void deleteAllByMatchId(Integer matchId)
+  }
+  interface MatchRepository {
+    List<Match> findAll()
+    Optional<Match> findMatchById(Integer id)
+    Match findByCode(String code)
+    Match findByCodeForUpdate(String code)
+    List<Match> findByCreator(User creator)
+    void deleteByCreatorId(Integer creatorId)
+    List<Match> findByCreatorId(Integer creatorId)
+  }
+  interface GameboardRepository {
+    List<Gameboard> findAll()
+    Optional<Gameboard> findGameboardById(Integer id)
+    Optional<Gameboard> findByMatchCode(String code)
+  }
+  interface RopeRepository {
+    List<Rope> findAll()
+    List<Rope> findByRopeColor(Color ropeColor)
+    Optional<Rope> findByRopeId(Integer id)
+    List<Rope> findAllByColorAndGameboardIdOrdered(Color color, Integer gameboardId)
+  }
+  interface HoldRepository {
+    List<Hold> findAll()
+    Optional<Hold> findByName(String name)
+    Optional<Hold> findByHoldId(Integer id)
+    List<Hold> findByHoldColor(Color holdColor)
+  }
+  interface StageRepository {
+    List<Stage> findAll()
+    Optional<Stage> findByName(String name)
+    Optional<Stage> findStageById(Integer id)
+    List<Stage> findAllStagesByLevel(Integer level)
+  }
+  interface SectionRepository {
+    List<Section> findAll()
+    Optional<Section> findBySectionId(Integer id)
+    Section findByLevel(Integer level)
+  }
+  AuthoritiesRepository -[hidden]right- UserRepository
+  UserRepository -[hidden]right- PlayerRepository
+  PlayerRepository -[hidden]right- MatchRepository
+  MatchRepository -[hidden]right- GameboardRepository
+  GameboardRepository -[hidden]right- RopeRepository
+  RopeRepository -[hidden]right- HoldRepository
+  HoldRepository -[hidden]right- StageRepository
+  StageRepository -[hidden]right- SectionRepository
 }
 
-UserController  ..> OwnerService
-OwnerController ..> OwnerService
-PetController ..> OwnerService
-PetController ..> PetService
-VisitController ..> PetService
-VisitController ..> VetService
-VetController ..> VetService
+Presentacion -[hidden]down- Logica
+Logica -[hidden]down- Persistencia
 
-AuthoritiesService ..> UserService
-OwnerService ..> UserService
-OwnerService ..> AuthoritiesService
-
-OwnerService ..> OwnerRepository
-UserService ..> UserRepository
-AuthoritiesService ..> AuthoritiesRepository
-PetService ..> PetRepository
-VisitService ..> VisitRepository
+AuthController .down.> UserService
+AuthController .down.> AuthService
+UserProfileController .down.> UserService
+UserRestController .down.> UserService
+UserRestController .down.> AuthoritiesService
+PlayerRestController .down.> PlayerService
+PlayerRestController .down.> AuthoritiesService
+PlayerRestController .down.> MatchService
+PlayerRestController .down.> UserService
+MatchController .down.> MatchService
+MatchController .down.> GameboardService
+MatchController .down.> UserService
+MatchController .down.> PlayerService
+MatchController .down.> HoldService
+GameboardController .down.> GameboardService
+AuthService .right.> AuthoritiesService
+AuthService .right.> UserService
+AuthoritiesService .down.> AuthoritiesRepository
+UserDetailsServiceImpl .down.> UserRepository
+UserService .down.> UserRepository
+UserService .down.> MatchRepository
+UserService .down.> PlayerRepository
+UserService .left.> UserDetailsServiceImpl
+PlayerService .down.> PlayerRepository
+PlayerService .down.> UserRepository
+MatchService .down.> MatchRepository
+MatchService .down.> GameboardRepository
+MatchService .down.> UserRepository
+MatchService .down.> RopeRepository
+MatchService .down.> PlayerRepository
+MatchService .left.> UserService
+MatchService .down.> HoldRepository
+GameboardService .down.> GameboardRepository
+GameboardService .down.> RopeRepository
+RopeService .down.> RopeRepository
+HoldService .down.> HoldRepository
+StageService .down.> StageRepository
+StageService .down.> HoldRepository
+SectionService .down.> SectionRepository
 
 @enduml

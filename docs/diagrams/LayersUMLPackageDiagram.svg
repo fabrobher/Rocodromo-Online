@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2730 890" role="img" aria-labelledby="title description">
+<title id="title">Rocódromo · Diagrama de capas</title>
+<desc id="description">Dependencias directas y firmas de consultas del backend de Rocódromo.</desc>
+<defs>
+<marker id="arrow0" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker>
+<marker id="arrow1" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7c3aed"/></marker>
+<marker id="arrow2" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#047857"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="14" fill="white"/>
+<text x="35" y="46" text-anchor="start" font-family="system-ui, sans-serif" font-size="28" font-weight="700" fill="#0f172a">Rocódromo · Diagrama de capas</text>
+<path d="M1810 38h38" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<text x="1859" y="44" text-anchor="start" font-family="system-ui, sans-serif" font-size="17" font-weight="400" fill="#0f172a">Controlador → servicio</text>
+<path d="M2095 38h38" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
+<text x="2144" y="44" text-anchor="start" font-family="system-ui, sans-serif" font-size="17" font-weight="400" fill="#0f172a">Servicio → servicio</text>
+<path d="M2380 38h38" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<text x="2429" y="44" text-anchor="start" font-family="system-ui, sans-serif" font-size="17" font-weight="400" fill="#0f172a">Servicio → repositorio</text>
+<rect x="20" y="74" width="2690" height="115" rx="9" fill="#eff6ff" stroke="#2563eb"/>
+<text x="38" y="103" text-anchor="start" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#2563eb">Presentación</text>
+<rect x="20" y="258" width="2690" height="186" rx="9" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="38" y="287" text-anchor="start" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#7c3aed">Lógica de negocio</text>
+<rect x="20" y="510" width="2690" height="359" rx="9" fill="#ecfdf5" stroke="#047857"/>
+<text x="38" y="539" text-anchor="start" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#047857">Persistencia</text>
+<path d="M228 165 C228 234 843 234 843 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M174 165 C174 234 156 234 156 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M533 165 C533 234 862 234 862 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M893 165 C893 234 881 234 881 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M839 165 C839 234 379 234 379 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1214 165 C1214 234 1104 234 1104 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1150 165 C1150 234 417 234 417 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1246 165 C1246 234 1345 234 1345 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1182 165 C1182 234 900 234 900 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1530 165 C1530 234 1383 234 1383 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1557 165 C1557 234 1587 234 1587 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1477 165 C1477 234 919 234 919 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1503 165 C1503 234 1142 234 1142 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1583 165 C1583 234 2089 234 2089 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M1862 165 C1862 234 1625 234 1625 303" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
+<path d="M109 349 C109 400 370 400 370 349" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
+<path d="M147 349 C147 426 834 426 834 349" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
+<path d="M398 349 C398 452 182 452 182 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M639 349 C639 452 435 452 435 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M852 349 C852 452 463 452 463 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M910 349 C910 452 1045 452 1045 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M881 349 C881 452 738 452 738 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M853 349 C853 400 611 400 611 349" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
+<path d="M1142 349 C1142 452 774 452 774 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1104 349 C1104 452 492 452 492 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1356 349 C1356 452 1092 452 1092 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1372 349 C1372 452 1340 452 1340 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1323 349 C1323 452 520 452 520 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1389 349 C1389 452 1624 452 1624 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1339 349 C1339 452 809 452 809 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1336 349 C1336 413 872 413 872 349" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
+<path d="M1405 349 C1405 452 1919 452 1919 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1587 349 C1587 452 1387 452 1387 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1625 349 C1625 452 1660 452 1660 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M1847 349 C1847 452 1695 452 1695 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M2089 349 C2089 452 1954 452 1954 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M2350 349 C2350 452 2250 452 2250 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M2312 349 C2312 452 1990 452 1990 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<path d="M2572 349 C2572 452 2546 452 2546 555" fill="none" stroke="#047857" stroke-width="2.1" stroke-opacity=".8" stroke-dasharray="7 5" marker-end="url(#arrow2)"/>
+<rect x="41" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="201.0" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">AuthController</text>
+<rect x="373" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="533.0" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">UserProfileController</text>
+<rect x="706" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="866.0" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">UserRestController</text>
+<rect x="1038" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="1198.0" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">PlayerRestController</text>
+<rect x="1370" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="1530.0" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">MatchController</text>
+<rect x="1702" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="1862.0" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">GameboardController</text>
+<rect x="2034" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="2194.0" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">CurrentRestController</text>
+<rect x="2367" y="119" width="320" height="46" rx="9" fill="#ffffff" stroke="#2563eb"/>
+<text x="2527.0" y="134" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#2563eb">«RestControllerAdvice»</text>
+<text x="2527.0" y="153" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">ExceptionHandlerController</text>
+<rect x="41" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="156.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">AuthService</text>
+<rect x="283" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="398.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">AuthoritiesService</text>
+<rect x="524" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="639.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">UserDetailsServiceImpl</text>
+<rect x="766" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="881.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">UserService</text>
+<rect x="1008" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="1123.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">PlayerService</text>
+<rect x="1249" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="1364.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">MatchService</text>
+<rect x="1491" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="1606.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">GameboardService</text>
+<rect x="1732" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="1847.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">RopeService</text>
+<rect x="1974" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="2089.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">HoldService</text>
+<rect x="2216" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="2331.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">StageService</text>
+<rect x="2457" y="303" width="230" height="46" rx="9" fill="#ffffff" stroke="#7c3aed"/>
+<text x="2572.0" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">SectionService</text>
+<rect x="41" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="182.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="182.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">AuthoritiesRepository</text>
+<path d="M41 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="52" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Authorities&gt;</text>
+<text x="52" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findByName(String authority)</text>
+<rect x="336" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="477.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="477.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">UserRepository</text>
+<path d="M336 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="347" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="11" font-weight="400" fill="#0f172a">Optional&lt;User&gt; findByUsername(String</text>
+<text x="347" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  username)</text>
+<text x="347" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Boolean existsByUsername(String</text>
+<text x="347" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  username)</text>
+<text x="347" y="686" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Iterable&lt;User&gt;</text>
+<text x="347" y="702" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findAllByAuthority(String auth)</text>
+<rect x="632" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="773.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="773.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">PlayerRepository</text>
+<path d="M632 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="643" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Player&gt; findAll()</text>
+<text x="643" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Player&gt;</text>
+<text x="643" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findByPlayerId(Integer id)</text>
+<text x="643" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Player&gt;</text>
+<text x="643" y="686" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findByPlayerName(String username)</text>
+<text x="643" y="702" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Player&gt; findByUser(User</text>
+<text x="643" y="718" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  user)</text>
+<text x="643" y="734" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Player&gt;</text>
+<text x="643" y="750" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findByUsernameAndMatchCode(String</text>
+<text x="643" y="766" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  username, String matchCode)</text>
+<text x="643" y="782" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">void deleteByUserId(Integer userId)</text>
+<text x="643" y="798" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">void deleteAllByMatchId(Integer</text>
+<text x="643" y="814" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  matchId)</text>
+<rect x="927" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="1068.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="1068.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">MatchRepository</text>
+<path d="M927 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="938" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Match&gt; findAll()</text>
+<text x="938" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Match&gt;</text>
+<text x="938" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findMatchById(Integer id)</text>
+<text x="938" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Match findByCode(String code)</text>
+<text x="938" y="686" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Match findByCodeForUpdate(String</text>
+<text x="938" y="702" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  code)</text>
+<text x="938" y="718" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Match&gt; findByCreator(User</text>
+<text x="938" y="734" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  creator)</text>
+<text x="938" y="750" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">void deleteByCreatorId(Integer</text>
+<text x="938" y="766" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  creatorId)</text>
+<text x="938" y="782" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Match&gt; findByCreatorId(Integer</text>
+<text x="938" y="798" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  creatorId)</text>
+<rect x="1222" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="1363.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="1363.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">GameboardRepository</text>
+<path d="M1222 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="1233" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Gameboard&gt; findAll()</text>
+<text x="1233" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Gameboard&gt;</text>
+<text x="1233" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findGameboardById(Integer id)</text>
+<text x="1233" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Gameboard&gt;</text>
+<text x="1233" y="686" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findByMatchCode(String code)</text>
+<rect x="1518" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="1659.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="1659.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">RopeRepository</text>
+<path d="M1518 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="1529" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Rope&gt; findAll()</text>
+<text x="1529" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Rope&gt; findByRopeColor(Color</text>
+<text x="1529" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  ropeColor)</text>
+<text x="1529" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Rope&gt; findByRopeId(Integer</text>
+<text x="1529" y="686" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  id)</text>
+<text x="1529" y="702" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Rope&gt;</text>
+<text x="1529" y="718" text-anchor="start" font-family="Consolas, monospace" font-size="9" font-weight="400" fill="#0f172a">  findAllByColorAndGameboardIdOrdered(Color</text>
+<text x="1529" y="734" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  color, Integer gameboardId)</text>
+<rect x="1813" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="1954.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="1954.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">HoldRepository</text>
+<path d="M1813 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="1824" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Hold&gt; findAll()</text>
+<text x="1824" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Hold&gt; findByName(String</text>
+<text x="1824" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  name)</text>
+<text x="1824" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Hold&gt; findByHoldId(Integer</text>
+<text x="1824" y="686" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  id)</text>
+<text x="1824" y="702" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Hold&gt; findByHoldColor(Color</text>
+<text x="1824" y="718" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  holdColor)</text>
+<rect x="2108" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="2249.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="2249.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">StageRepository</text>
+<path d="M2108 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="2119" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Stage&gt; findAll()</text>
+<text x="2119" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Stage&gt; findByName(String</text>
+<text x="2119" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  name)</text>
+<text x="2119" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Stage&gt;</text>
+<text x="2119" y="686" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findStageById(Integer id)</text>
+<text x="2119" y="702" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Stage&gt;</text>
+<text x="2119" y="718" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findAllStagesByLevel(Integer</text>
+<text x="2119" y="734" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  level)</text>
+<rect x="2404" y="555" width="283" height="292" rx="9" fill="#ffffff" stroke="#047857"/>
+<text x="2545.5" y="571" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="400" fill="#047857">«interface»</text>
+<text x="2545.5" y="591" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="650" fill="#0f172a">SectionRepository</text>
+<path d="M2404 601h283" stroke="#047857" stroke-opacity=".32"/>
+<text x="2415" y="622" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">List&lt;Section&gt; findAll()</text>
+<text x="2415" y="638" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Optional&lt;Section&gt;</text>
+<text x="2415" y="654" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">  findBySectionId(Integer id)</text>
+<text x="2415" y="670" text-anchor="start" font-family="Consolas, monospace" font-size="12" font-weight="400" fill="#0f172a">Section findByLevel(Integer level)</text>
+</svg>

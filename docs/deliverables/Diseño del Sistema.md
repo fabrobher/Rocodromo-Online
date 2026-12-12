@@ -194,18 +194,37 @@ note for Gameboard "Tablero del juego con secciones, stages, holds y cuerdas."
 _En este caso hemos vuelto a usar mermaid para crear el diagrama de dominio/diseño, pero recuerda que puedes usar cualquier otra herramienta que consideres oportuno para crear tus diagramas e inclurlos en este document como imagen tal y como se explica en [este tutorial](https://www.baeldung.com/ops/github-readme-insert-image)_
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
-_En esta sección debe proporcionar un diagrama UML de clases que describa el conjunto de controladores, servicios, y repositorios implementados, incluya la división en capas del sistema como paquetes horizontales tal y como se muestra en el siguiente ejemplo:_
 
-![your-UML-diagram-name](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)
+El backend se divide en tres capas. Los controladores exponen la API REST, los servicios coordinan la lógica del juego y los repositorios gestionan el acceso a los datos con Spring Data JPA.
 
-_El diagrama debe especificar además las relaciones de uso entre controladores y servicios, entre servicios y servicios, y entre servicios y repositorios._
-_Tal y como se muestra en el diagrama de ejemplo, para el caso de los repositorios se deben especificar las consultas personalizadas creadas (usando la signatura de su método asociado)._
+[![Diagrama UML de capas de Rocódromo](../diagrams/LayersUMLPackageDiagram.svg)](../diagrams/LayersUMLPackageDiagram.svg)
 
-_En este caso, como mermaid no soporta la definición de paquetes, hemos usado una [herramienta muy similar llamada plantUML}(https://www.plantuml.com/). Esta otra herramienta tiene un formulario para visualizar los diagramas previamente disponible en [https://www.plantuml.com/plantuml/uml/}(https://www.plantuml.com/plantuml/uml/). Lo que hemos hecho es preparar el diagrama en ese formulario, y una vez teníamos el diagrama lista, grabarlo en un fichero aparte dentro del propio repositorio, y enlazarlo con el formulario para que éste nos genera la imagen del diagrama usando una funcionalizad que nos permite especificar el código del diagrama a partir de una url. Por ejemplo, si accedes a esta url verás el editor con el código cargado a partir del fichero del repositorio original: [http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)._
+Las flechas discontinuas indican dependencias directas. Los repositorios muestran las firmas de consultas JPQL y de consultas derivadas del nombre del método. [Código fuente PlantUML](../diagrams/LayersUMLPackageDiagram.iuml).
 
 ## Componentes de la interfaz
 
-El [mockup inicial](images/Mock-up%20Rocodromo.png) recoge la primera distribución de la pantalla. La estructura de la versión web es la siguiente.
+### Mockup inicial
+
+[![Mockup inicial de Rocódromo con la reserva de cuerdas a la izquierda, el tablero en el centro y los paneles de jugadores a la derecha](images/Mock-up%20Rocodromo.png)](images/Mock-up%20Rocodromo.png)
+
+*Estado inicial de la partida en la primera propuesta de interfaz. Pulsa la imagen para abrirla a tamaño completo.*
+
+La propuesta inicial organiza la pantalla de partida en una barra superior y tres zonas de juego. Esta es la jerarquía de componentes del mockup.
+
+- `App` — Componente principal de la aplicación.
+    - `NavBar` — Barra superior de navegación.
+        - `NavButton` — Enlace de la barra superior. El mockup muestra **Rocodromo**, **Dashboard** y **Matches** a la izquierda, y **Docs**, el nombre del jugador y **Logout** a la derecha.
+    - `RopeInventoryPanel` — Panel lateral izquierdo con las cuerdas disponibles por color.
+        - `RopeColorGroup` — Grupo de cuerdas del mismo color.
+            - `AddCarabinerButton` — Botón para añadir un mosquetón a una cuerda, representado con el símbolo **+**.
+    - `GameBoard` — Área central que contiene el muro de escalada.
+        - `WallSection` — Sección que representa uno de los tres niveles del muro.
+            - `Stage` — Tramo izquierdo o derecho de una sección, con sus propias presas.
+                - `Hold` — Presa de escalada representada por un círculo blanco. Puede estar disponible u ocupada por un jugador.
+    - `PlayersInfoPanel` — Panel lateral derecho con el estado de cada jugador.
+        - `PlayerCard` — Tarjeta con el nombre del jugador, el número de mosquetones y el inventario de cuerdas.
+
+### Estructura de la versión web
 
 | Componente | Responsabilidad |
 | --- | --- |
