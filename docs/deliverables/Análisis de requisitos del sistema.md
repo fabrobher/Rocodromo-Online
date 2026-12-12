@@ -46,8 +46,6 @@ Este juego aporta valor como herramienta de entretenimiento para niños y adulto
 
 
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://www.youtube.com/watch?v=AZe7UguvEoc)
-
 ## Tipos de Usuarios / Roles
 
 **Jugador:** Usuario que participa en una partida de Rocódromo. Puede preparar su turno, escalar en la pared y tomar decisiones estratégicas. Cada jugador controla un escalador con el objetivo de llegar lo más alto posible.
