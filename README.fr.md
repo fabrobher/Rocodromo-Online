@@ -105,6 +105,15 @@ Vous avez besoin de **JDK 17** et de **Node.js avec npm**. Le projet utilise Nod
 
 3. Ouvrez l’[application web](http://localhost:3000). Pendant le développement, React redirige les requêtes de l’API vers le backend sur le port `8080`. La configuration locale utilise une base H2 en mémoire : les comptes et les parties créés pendant la session sont donc perdus au redémarrage du backend.
 
+### Jouer sur plusieurs ordinateurs en réseau local
+
+Démarrez Java et React sur un seul ordinateur. Les autres joueurs connectés au même réseau peuvent ouvrir l’adresse indiquée à côté de **On Your Network** dans le terminal React. Chaque joueur se connecte avec son propre compte et rejoint la même partie. Si la page est inaccessible, vérifiez que le pare-feu de l’ordinateur hôte autorise le port TCP `3000` sur son réseau privé.
+
+### Comptes de test
+
+- **Joueur.** Créez un compte depuis **Register**.
+- **Administrateur.** Java crée `admin1` au démarrage d’une nouvelle base de données. Le mot de passe généré est enregistré dans `target/rocodromo-admin-password.txt`. Vous pouvez également le choisir avec la variable d’environnement `ROCODROMO_ADMIN_PASSWORD`. Depuis **Users**, gérez les comptes et créez d’autres administrateurs.
+
 ## Technologies et documentation
 
 - **Frontend.** React 18 avec React Router et Bootstrap. [Code du frontend](frontend/src/)

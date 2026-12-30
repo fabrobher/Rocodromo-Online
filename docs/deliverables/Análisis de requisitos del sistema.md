@@ -48,9 +48,11 @@ Este juego aporta valor como herramienta de entretenimiento para niños y adulto
 
 ## Tipos de Usuarios / Roles
 
-**Jugador:** Usuario que participa en una partida de Rocódromo. Puede preparar su turno, escalar en la pared y tomar decisiones estratégicas. Cada jugador controla un escalador con el objetivo de llegar lo más alto posible.
+**Jugador:** Usuario registrado que puede crear partidas, unirse a ellas, consultar y editar su propio perfil y controlar un escalador durante el juego.
 
-**Administrador:** Usuario con permisos especiales que puede gestionar el sistema de juego. Se encarga de crear nuevas partidas, supervisar su correcto desarrollo y reiniciar el estado del sistema si es necesario.
+**Administrador:** Usuario con permisos especiales para gestionar usuarios y partidas. Desde **Users** puede crear cuentas de jugador o administrador, editar sus datos y contraseñas, modificar roles y eliminar otras cuentas. El sistema debe conservar al menos un administrador.
+
+**Visitante:** Persona que puede consultar la información pública y el manual, registrarse como jugador e iniciar sesión.
 
 ## Historias de Usuario
 
@@ -180,6 +182,46 @@ Como visitante o jugador, quiero aprender las reglas y reconocer los controles q
 - El manual permite elegir entre español, inglés y francés. La dirección conserva el idioma elegido para poder abrirlo de nuevo o compartirlo.
 - El manual explica la sala de espera, el turno, el equipo, la escalada, las caídas y la ronda final. Incluye un índice por secciones y un acceso a **Matches** para usuarios autenticados o a **Login** para visitantes.
 
+### HU-20. Registrarse e iniciar sesión
+
+Como visitante, quiero crear una cuenta e iniciar sesión para participar en partidas.
+
+- El registro público asigna siempre el rol `PLAYER` y rechaza los nombres de usuario duplicados.
+- Tras un registro válido, la aplicación inicia sesión automáticamente y abre el perfil.
+- El usuario puede iniciar sesión posteriormente con sus credenciales y cerrar la sesión.
+
+### HU-21. Gestionar el perfil propio
+
+Como usuario autenticado, quiero consultar y editar mis datos personales.
+
+- El usuario puede modificar su nombre de usuario, correo y teléfono.
+- Cada usuario puede acceder únicamente a su propio perfil. Los cambios de rol y la gestión de cuentas ajenas se realizan desde **Users** con permisos de administrador.
+
+### HU-22. Gestionar usuarios como administrador
+
+Como administrador, quiero crear, editar y gestionar cuentas para mantener el sistema disponible y controlar sus permisos.
+
+- El primer administrador se crea automáticamente al arrancar una base de datos sin administradores.
+- El administrador puede crear jugadores y otros administradores, cambiar sus datos, roles y contraseñas, y eliminar otras cuentas.
+- Al editar una cuenta, dejar vacía la contraseña conserva la actual.
+- El sistema impide eliminar la propia cuenta desde **Users** y protege al último administrador frente a la eliminación o el cambio de rol.
+
+### HU-23. Jugar desde varios ordenadores
+
+Como jugador, quiero conectarme desde otro ordenador de la misma red para participar en una partida compartida.
+
+- Un equipo aloja el frontend y el backend. Los demás acceden mediante la dirección local de ese equipo que React muestra al arrancar.
+- Cada participante inicia sesión con su propia cuenta y accede al mismo estado de partida mantenido por el servidor.
+- La dirección depende del equipo anfitrión y no está fijada en el proyecto.
+
+### Requisitos de seguridad y ejecución
+
+- Las contraseñas de las cuentas creadas mediante la aplicación se almacenan mediante BCrypt y se excluyen de las respuestas de la API.
+- La autenticación utiliza JWT firmados. El servidor comprueba la identidad del usuario y restringe las operaciones de perfil y administración.
+- El servidor conserva al menos una cuenta de administrador, incluso cuando se cambia un rol o se elimina una cuenta.
+- El entorno de desarrollo usa una base H2 en memoria. Las cuentas y partidas creadas durante una sesión se pierden al reiniciar el backend.
+- La ejecución en red local forma parte de la versión actual. El despliegue público queda como ampliación futura.
+
 ### Requisitos de interfaz
 
 - La sala de espera agrupa participantes, preparación e invitación. El panel plegable **Players** identifica al jugador activo y muestra sus turnos, mosquetones y cuerdas.
@@ -193,10 +235,12 @@ A continuación se muestra el diagrama de clases conceptual del proyecto *Rocód
 
 
 ```mermaid
-
 classDiagram
+direction TB
+
 class Match {
     code
+    name
     startDate
     endDate
     isPublic
@@ -210,6 +254,8 @@ class User {
     password
     email
     number
+}
+class Authorities {
     authority
 }
 class Stage {
@@ -226,17 +272,17 @@ class Hold {
     position_x
     position_y
 }
-class Rope{
+class Rope {
     name
     ropeColor
     length
     numberCarabiners
 }
-class Section{
+class Section {
     level
 }
-class GameBoard {}
-class Player{
+class Gameboard
+class Player {
     username
     numberCarabiners
     lobbyState
@@ -251,9 +297,9 @@ class Player{
 class Color {
     <<enumeration>>
     PURPLE
-    RED 
+    RED
     ORANGE
-    GREEN 
+    GREEN
     BLUE
     GRAY
 }
@@ -277,36 +323,32 @@ class StatusGame {
 }
 
 %% Relaciones principales
-User "1" --> "0..*" Match : crea
-Match "1" --> "1" User : tiene como creador
+Match "0..*" --> "1" User : creador
+Match "0..*" --> "1..4" User : participantes
+User "0..*" --> "1" Authorities : rol
+User "1" -- "0..*" Player : representa
 
-Match "1" --* "1" GameBoard : tiene
-GameBoard "1" --> "1" Match : pertenece a
+Match "1" *-- "1..4" Player : jugadores
+Match "0..1" --> "0..1" Player : turno actual
+Match "1" *-- "1" Gameboard : tablero
+Player "0..1" -- "0..1" Hold : ocupa
+Player "0..1" -- "0..3" Rope : inventario
 
-Match "1" --* "1..4" Player : tiene
-Player "1" --> "1" Match : pertenece a
+Gameboard "1" *-- "3" Section : niveles
+Section "1" *-- "2" Stage : tramos
+Stage "0..1" *-- "7" Hold : presas
+Gameboard "0..1" -- "0..20" Rope : reserva
 
-User "1" *-- "0..*" Player : juega con
-Player "1" --> "1" User : pertenece a
-
-Player "0..1" --> "0..1" Hold : ocupa
-Hold "0..1" --> "0..1" Player : ocupado por
-
-Hold "1" --> "1" Stage : pertenece a
-Stage "1" --* "1..7" Hold : tiene
-
-Stage "1" --> "1" Section : pertenece a
-Section "1" --* "1..2" Stage : tiene
-
-GameBoard "1" --* "1..20" Rope : contiene
-Rope "1" --> "1" GameBoard : pertenece a
-
-GameBoard "1" --* "1..21" Hold : contiene
-Hold "1" --> "1" GameBoard : pertenece a
-
-
-    
+%% Enumeraciones utilizadas
+Match ..> StatusGame
+Player ..> PlayerActions
+Player ..> LobbyActions
+Rope ..> Color
+Hold ..> Color
+Stage ..> Color
 ```
+
+Al crear una partida, la sala de espera contiene al jugador creador y admite hasta cuatro participantes. Para jugar se requieren al menos dos. El tablero tiene 3 secciones, 6 tramos y 42 presas de escalada. Cada jugador comienza en una presa de salida `START` propia, sin tramo asociado. La reserva empieza con 20 cuerdas, que circulan entre el tablero y los inventarios de hasta 3 cuerdas por jugador.
 
 
 

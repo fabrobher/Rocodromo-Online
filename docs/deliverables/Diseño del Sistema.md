@@ -42,81 +42,87 @@ direction TB
 
 %% ========== ENTIDADES PRINCIPALES ==========
 class BaseEntity {
-  <<abstract>>
-  - id : Integer
-  - version : Integer
+  <<MappedSuperclass>>
+  #Integer id
+}
+
+class NamedEntity {
+  <<MappedSuperclass>>
+  -String name
 }
 
 class User {
   <<Entity>>
-  - username : String [@NotBlank, unique]
-  - password : String [@NotBlank, size(min=4)]
-  - email : String [@Email, unique]
-  - phone : String [unique]
-  - authority : Authority [@NotNull]
+  ~String username
+  ~String password
+  ~String email
+  ~Integer number
+}
+
+class Authorities {
+  <<Entity>>
+  ~String authority
 }
 
 class Match {
   <<Entity>>
-  - code : String [@NotBlank, unique, length(6..12)]
-  - name : String [@NotBlank]
-  - startDate : LocalDateTime [@PastOrPresent]
-  - endDate : LocalDateTime [@FutureOrPresent, nullable]
-  - isPublic : Boolean [@NotNull]
-  - statusGame : StatusGame [@NotNull]
-  - isFinalRound : Boolean [default=false]
-  - turnsToEnd : Integer [nullable]
-  - winners : List~String~
+  ~String code
+  ~LocalDateTime startDate
+  ~LocalDateTime endDate
+  ~Boolean isPublic
+  ~StatusGame statusGame
+  ~boolean isFinalRound
+  ~Integer turnsToEnd
+  ~List~String~ winners
 }
 
 class Player {
   <<Entity>>
-  - numberCarabiners : Integer [@Min(0)]
-  - playerState : PlayerActions [@NotNull]
-  - lobbyState : LobbyActions [@NotNull]
-  - numberTurns : Integer [@Min(0)]
-  - climbsThisTurn : Integer [default=0]
-  - totalErrors : Integer [@Min(0), @Max(3)]
-  - isStartLineCrossed : Boolean [default=false]
-  - isSticked : Boolean [default=false]
-  - hasTakenRopeThisTurn : Boolean [default=false]
+  ~String username
+  ~Integer numberCarabiners
+  ~PlayerActions playerState
+  ~LobbyActions lobbyState
+  ~Integer numberTurns
+  -Integer climbsThisTurn
+  ~Integer totalErrors
+  ~boolean isStartLineCrossed
+  ~boolean isSticked
+  ~boolean hasTakenRopeThisTurn
 }
 
 class Gameboard {
   <<Entity>>
-  - id : Integer
-  - name : String
 }
 
 class Rope {
   <<Entity>>
-  - name : String [@NotBlank]
-  - ropeColor : Color [@NotNull]
-  - length : Double [@Positive]
-  - numberCarabiners : Integer [@Min(0)]
+  ~String name
+  ~Color ropeColor
+  ~Double length
+  ~Integer numberCarabiners
 }
 
 class Section {
   <<Entity>>
-  - level : Integer [@Range(1,3)]
+  ~Integer level
 }
 
 class Stage {
   <<Entity>>
-  - name : String [@NotBlank]
-  - level : Integer [@Range(1,3)]
-  - bottomColors : List~Color~
-  - topColors : List~Color~
+  ~String name
+  ~Integer level
+  ~List~Color~ bottomColors
+  ~List~Color~ topColors
 }
 
 class Hold {
   <<Entity>>
-  - name : String [@NotBlank]
-  - holdColor : Color [@NotNull]
-  - isThereAPlayer : Boolean [default=false]
-  - isTargetHold : Boolean [default=false]
-  - position_x : Double [@Positive]
-  - position_y : Double [@Positive]
+  ~String name
+  ~Color holdColor
+  ~Boolean isThereAPlayer
+  ~Boolean isTargetHold
+  ~Double position_x
+  ~Double position_y
 }
 
 %% ========== ENUMERACIONES ==========
@@ -146,34 +152,39 @@ class LobbyActions {
 
 class StatusGame {
   <<enumeration>>
-  NOT_STARTED
   IN_PROGRESS
   FINISHED
+  NOT_STARTED
 }
 
 %% ========== RELACIONES ==========
-User "1" --> "0..*" Match : crea
-User "1" --> "0..*" Player : representa
+Match "0..*" --> "0..1" User : creator
+Match "0..*" --> "0..4" User : users
+User "0..*" --> "1" Authorities : authority
+User "1" -- "0..*" Player : players / user
 
-Match "1" --> "1" Gameboard : contiene
-Match "1" --> "1..4" Player : agrupa
-Match "1" --> "1" User : creador
+Match "1" -- "0..4" Player : players / match
+Match "0..1" --> "0..1" Player : currentTurnPlayer
+Match "1" --> "1" Gameboard : gameboard
+Player "0..1" -- "0..1" Hold : currentHold / occupiedBy
+Player "0..1" --> "0..3" Rope : ropesInventory
 
-Player "1" --> "1" User : pertenece
-Player "1" --> "1" Match : juegaEn
-Player "1" --> "0..3" Rope : posee
-Player "0..1" --> "0..1" Hold : ocupa
+Gameboard "1" --> "3" Section : sections
+Section "1" --> "2" Stage : stageLeft / stageRight
+Stage "0..1" -- "7" Hold : holds / stage
+Gameboard "0..1" -- "0..20" Rope : ropes / gameboard
 
-Gameboard "1" --> "1..3" Section : compone
-Gameboard "1" --> "1..20" Rope : incluye
-
-Section "1" --> "1..2" Stage : forma
-
-Stage "1" --> "1..7" Hold : contiene
-Hold "1" --> "1" Stage : pertenece
+%% ========== ENUMERACIONES UTILIZADAS ==========
+Match ..> StatusGame
+Player ..> PlayerActions
+Player ..> LobbyActions
+Rope ..> Color
+Hold ..> Color
+Stage ..> Color
 
 %% ========== HERENCIAS ==========
-Match --|> BaseEntity
+NamedEntity --|> BaseEntity
+Match --|> NamedEntity
 Player --|> BaseEntity
 Gameboard --|> BaseEntity
 Rope --|> BaseEntity
@@ -181,17 +192,10 @@ Section --|> BaseEntity
 Stage --|> BaseEntity
 Hold --|> BaseEntity
 User --|> BaseEntity
-
-%% ========== NOTAS ==========
-note for Match "Representa una partida activa o finalizada, gestiona turnos y determina el ganador automáticamente."
-note for Player "Modela el estado dinámico de un jugador durante la partida."
-note for Hold "Cada presa pertenece a un Stage y puede estar ocupada por un jugador."
-note for Rope "Recurso que pertenece al tablero o al inventario del jugador."
-note for Gameboard "Tablero del juego con secciones, stages, holds y cuerdas."
-
-
+Authorities --|> BaseEntity
 ```
-_En este caso hemos vuelto a usar mermaid para crear el diagrama de dominio/diseño, pero recuerda que puedes usar cualquier otra herramienta que consideres oportuno para crear tus diagramas e inclurlos en este document como imagen tal y como se explica en [este tutorial](https://www.baeldung.com/ops/github-readme-insert-image)_
+
+El diagrama utiliza los atributos y tipos de las entidades Java. Las referencias entre entidades se representan mediante asociaciones con los nombres de sus campos. Las multiplicidades del tablero y los inventarios corresponden al juego, mientras que las referencias opcionales incluyen la ausencia de turno al crear una partida, las presas de salida sin tramo y la posible ausencia de creador o jugadores tras eliminaciones de usuarios. Una sala de espera comienza con un jugador y admite hasta cuatro, y la reserva se inicializa con 20 cuerdas.
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
 
@@ -242,9 +246,18 @@ La propuesta inicial organiza la pantalla de partida en una barra superior y tre
 
 
 ## Documentación de las APIs
-Se considerará parte del documento de diseño del sistema la documentación generada para las APIs, que debe incluir como mínimo, una descripción general de las distintas APIs/tags  proporcionadas. Una descripción de los distintos endpoints y operaciones soportadas. Y la especificación de las políticas de seguridad especificadas para cada endpoint y operación. Por ejemplo: “la operación POST sobre el endpoint /api/v1/game, debe realizarse por parte de un usuario autenticado como Player”.
 
-Si lo desea puede aplicar la aproximación descrita en https://vmaks.github.io/2020/02/09/how-to-export-swagger-specification-as-html-or-word-document/ para generar una versión en formato Word de la especificación de la API generada por OpenAPI, colgarla en el propio repositorio y enlazarla en esta sección del documento.  En caso contrario debe asegurarse de que la interfaz de la documentación open-api de su aplicación está accesible, funciona correctamente, y está especificada conforme a las directrices descritas arriba.
+La API REST se documenta mediante OpenAPI y Swagger UI. La documentación interactiva está disponible en [Swagger UI](http://localhost:8080/swagger-ui/index.html) mientras Java está en ejecución.
+
+| Operaciones de usuarios | Controlador | Acceso |
+|---|---|---|
+| `POST /api/v1/auth/signup`, `POST /api/v1/auth/signin` | `AuthController` | Público. El registro crea jugadores y el inicio de sesión entrega un JWT. |
+| `GET /api/v1/profile`, `GET /api/v1/profile/{id}`, `PUT /api/v1/profile/{id}` | `UserProfileController` | Usuario autenticado. La consulta y edición por ID se limitan al propietario. |
+| `GET /api/v1/users`, `GET /api/v1/users/{id}`, `GET /api/v1/users/authorities` | `UserRestController` | Administrador. Consulta de cuentas y roles disponibles. |
+| `POST /api/v1/users`, `PUT /api/v1/users/{id}`, `DELETE /api/v1/users/{id}` | `UserRestController` | Administrador. Creación, edición y eliminación con las restricciones del último administrador y la propia cuenta. |
+| `GET /api/v1/currentuser` | `CurrentRestController` | Ruta pública con información de la sesión cuando está autenticada, sin contraseña. |
+
+`SecurityConfiguration` exige autenticación para el perfil y el rol `ADMIN` para la gestión de usuarios. Las rutas de partidas conservan su configuración de acceso y las operaciones de juego aplican las comprobaciones correspondientes en el controlador y los servicios.
 
 ## Patrones de diseño y arquitectónicos aplicados
 Durante el desarrollo del sistema del rocódromo, se han aplicado distintos **patrones de diseño** con el objetivo de mejorar la **organización, mantenibilidad y extensibilidad del código**. Estos patrones han sido seleccionados en función de las necesidades específicas del dominio, como la construcción de estructuras complejas (tablero, secciones, jugadores), la generación dinámica de entidades o la reutilización de configuraciones.
@@ -916,6 +929,26 @@ La ruta pública `/manual` permite conocer las reglas antes de disponer de una c
 ### Decisión 16. Ronda final con igualdad de turnos y victoria compartida
 
 Plantarse en el tercer nivel fija el número de turnos que han de alcanzar los demás. Cuando se cumple esa condición, el servicio registra a quienes igualen el mejor nivel y la mayor altura dentro de ese nivel. La pantalla de resultados muestra un ganador o varios según corresponda.
+
+### Decisión 17. Registro, perfiles y autenticación
+
+El formulario público **Register** crea exclusivamente jugadores. `AuthService` asigna el rol `PLAYER` en el servidor, mientras que `UserService` centraliza el almacenamiento de contraseñas mediante BCrypt. `User` excluye la contraseña de su serialización JSON. El formulario y la API de administración permiten introducir una contraseña nueva sin devolver la almacenada.
+
+`JwtUtils` firma los tokens con una clave configurable o generada al arrancar. Cada token incluye el nombre y el identificador de base de datos del usuario. `AuthTokenFilter` comprueba ambos datos y recupera los permisos actuales del usuario. Cuando se utiliza una clave generada al arrancar, las sesiones anteriores dejan de ser válidas tras reiniciar Java.
+
+`UserProfileController` obtiene el usuario autenticado mediante `@AuthenticationPrincipal` y comprueba la propiedad del perfil. El objeto `ProfileUpdate` limita la petición al nombre, correo y teléfono. Las operaciones de gestión de cuentas utilizan `AdminUserRequest` en `UserRestController`.
+
+### Decisión 18. Administración inicial y continuidad del rol
+
+El componente `InitialAdmin` crea el primer administrador si no existe ninguno. Utiliza `admin1` o el siguiente nombre libre y obtiene la contraseña de la configuración local o de un archivo generado en `target/`. Las credenciales de prueba quedan fuera del repositorio.
+
+El panel **Users** permite crear cuentas con los roles `PLAYER` y `ADMIN`. Al editar, una contraseña vacía conserva la existente. `UserService` comprueba que quede otro administrador antes de retirar ese rol o eliminar una cuenta. `AuthoritiesRepository` bloquea la fila del rol durante estas operaciones para que las peticiones simultáneas respeten la restricción, y `UserRepository` cuenta los demás administradores.
+
+### Decisión 19. Ejecución multijugador en red local
+
+Un ordenador ejecuta React en el puerto `3000` y Spring Boot en el `8080`. Los demás jugadores acceden a React mediante la IP local del anfitrión. La interfaz utiliza rutas relativas `/api/v1` y el proxy de desarrollo de `frontend/package.json` reenvía las peticiones a `http://127.0.0.1:8080` en el propio anfitrión.
+
+Esta organización permite que todos los clientes compartan el backend y la base H2 en memoria sin configurar una IP concreta en el código. La puesta en marcha y las instrucciones de conexión aparecen en el README. El despliegue público y la persistencia de datos entre reinicios quedan como trabajo futuro.
 
 
 ## Refactorizaciones aplicadas

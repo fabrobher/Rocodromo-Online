@@ -105,6 +105,15 @@ You need **JDK 17** and **Node.js with npm**. The project uses Node.js 18 as its
 
 3. Open the [web application](http://localhost:3000). During development, React forwards API requests to the backend on port `8080`. The local configuration uses an in-memory H2 database, so accounts and matches created during the session are lost when the backend restarts.
 
+### Playing on several computers over a local network
+
+Start Java and React on one computer. Other players on the same network can open the address shown next to **On Your Network** in the React terminal. Each player signs in with their own account and joins the same match. If the page cannot be reached, check that the host allows TCP port `3000` on its private network.
+
+### Test accounts
+
+- **Player.** Create an account using **Register**.
+- **Administrator.** Java creates `admin1` when starting with a new database. The generated password is stored in `target/rocodromo-admin-password.txt`. You can also choose it using the `ROCODROMO_ADMIN_PASSWORD` environment variable. Use **Users** to manage accounts and create other administrators.
+
 ## Technology and documentation
 
 - **Frontend.** React 18 with React Router and Bootstrap. [Frontend source code](frontend/src/)
