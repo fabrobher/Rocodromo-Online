@@ -1,5 +1,7 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.configuration.jwt;
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,7 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.services.UserDetailsImpl;
-import es.us.dp1.lx_xy_24_25.Rocodromo.user.Authorities;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
@@ -24,8 +26,17 @@ import io.jsonwebtoken.UnsupportedJwtException;
 public class JwtUtils {
 	private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
 
-	@Value("${dp1.game.app.jwtSecret}")
-	private String jwtSecret;
+	private final String jwtSecret;
+
+	public JwtUtils(@Value("${dp1.game.app.jwtSecret:}") String configuredSecret) {
+		if (!configuredSecret.isBlank()) {
+			jwtSecret = configuredSecret;
+		} else {
+			byte[] key = new byte[64];
+			new SecureRandom().nextBytes(key);
+			jwtSecret = Base64.getEncoder().encodeToString(key);
+		}
+	}
 
 	@Value("${dp1.game.app.jwtExpirationMs}")
 	private int jwtExpirationMs;
@@ -34,6 +45,7 @@ public class JwtUtils {
 
 		UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
 		Map<String, Object> claims = new HashMap<>();
+		claims.put("userId", userPrincipal.getId());
 		claims.put("authorities",
 				userPrincipal.getAuthorities().stream().map(auth -> auth.getAuthority()).collect(Collectors.toList()));
 
@@ -42,22 +54,13 @@ public class JwtUtils {
 				.signWith(SignatureAlgorithm.HS512, jwtSecret).compact();
 	}
 
-	public String generateTokenFromUsername(String username, Authorities authority) {
-		Map<String, Object> claims = new HashMap<>();
-		claims.put("authorities", authority.getAuthority());
-		return Jwts.builder().setClaims(claims).setSubject(username).setIssuedAt(new Date())
-				.setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
-				.signWith(SignatureAlgorithm.HS512, jwtSecret).compact();
-	}
-
-	public String getUserNameFromJwtToken(String token) {
-		return Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token).getBody().getSubject();
+	public Claims getClaims(String token) {
+		return Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token).getBody();
 	}
 
 	public boolean validateJwtToken(String authToken) {
 		try {
-			Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(authToken);
-			return true;
+			return getClaims(authToken).get("userId", Integer.class) != null;
 		} catch (SignatureException e) {
 			logger.error("Invalid JWT signature: {}", e.getMessage());
 		} catch (MalformedJwtException e) {

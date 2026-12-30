@@ -65,12 +65,6 @@ export default function ProfileEdit() {
     }
 
     try {
-      const payload = {
-        ...originalUser,
-        ...form,
-        authority: originalUser?.authority ?? null,
-      };
-
       const res = await fetch(`/api/v1/profile/${id}`, {
         method: "PUT",
         headers: {
@@ -78,7 +72,7 @@ export default function ProfileEdit() {
           ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
         },
         credentials: "include",
-        body: JSON.stringify(payload),
+        body: JSON.stringify(form),
       });
 
       const text = await res.text().catch(() => "");
