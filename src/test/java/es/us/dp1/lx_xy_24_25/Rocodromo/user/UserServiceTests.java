@@ -4,19 +4,26 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.AccessDeniedException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.AuthoritiesService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
@@ -31,6 +38,15 @@ class UserServiceTests {
 
 	@Autowired
 	private AuthoritiesService authService;
+
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+
+	@Value("${ROCODROMO_ADMIN_PASSWORD:}")
+	private String configuredAdminPassword;
+
+	@Value("${rocodromo.admin.credentials-file:target/rocodromo-admin-password.txt}")
+	private String credentialsFile;
 
 
 	@Test
@@ -81,6 +97,12 @@ class UserServiceTests {
 	}		
 
 	@Test
+	void shouldNotDeleteTheLastAdministrator() {
+		User admin = userService.findAllByAuthority("ADMIN").iterator().next();
+		assertThrows(AccessDeniedException.class, () -> userService.deleteUser(admin.getId()));
+	}
+
+	@Test
 	void shouldFindSingleUser() {
 		User user = this.userService.findUser(4);
 		assertEquals("player1", user.getUsername());
@@ -88,7 +110,16 @@ class UserServiceTests {
 
 	@Test
 	void shouldNotFindSingleUserWithBadID() {
-		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUser(100));
+		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUser(Integer.MAX_VALUE));
+	}
+
+	@Test
+	void shouldCreateAnAdministratorWithAUsablePassword() throws IOException {
+		User admin = userService.findAllByAuthority("ADMIN").iterator().next();
+		String password = configuredAdminPassword.isBlank()
+				? Files.readString(Path.of(credentialsFile)).trim()
+				: configuredAdminPassword;
+		assertTrue(passwordEncoder.matches(password, admin.getPassword()));
 	}
 
 	@Test
@@ -104,12 +135,12 @@ class UserServiceTests {
 	@Test
 	@Transactional
 	void shouldUpdateUser() {
-		int idToUpdate = 1;
+		int idToUpdate = userService.findUser("player1").getId();
 		String newName="Change";
+		User changes = new User();
+		changes.setUsername(newName);
+		userService.updateUser(changes, idToUpdate);
 		User user = this.userService.findUser(idToUpdate);
-		user.setUsername(newName);
-		userService.updateUser(user, idToUpdate);
-		user = this.userService.findUser(idToUpdate);
 		assertEquals(newName, user.getUsername());
 	}
 

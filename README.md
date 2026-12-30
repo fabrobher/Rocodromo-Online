@@ -71,6 +71,19 @@ En PowerShell, puedes usar `npm.cmd install` y `npm.cmd start`. Tras la primera 
 
 Abre [Rocódromo en localhost:3000](http://localhost:3000) y deja ambos procesos en ejecución. El frontend reenvía las peticiones de la API al backend. La base local usa H2 en memoria, así que las cuentas y partidas creadas durante la sesión se pierden al reiniciar el backend.
 
+### Jugar desde varios ordenadores de la misma red
+
+1. Arranca Java y React en un único ordenador. En la terminal de React, busca la dirección que aparece junto a **On Your Network**.
+2. Desde los demás equipos conectados a la misma red, abre esa dirección en el navegador. Por ejemplo, si el ordenador que ejecuta el juego tiene la IP `192.168.1.20`, abre `http://192.168.1.20:3000`.
+3. Entra con una cuenta distinta en cada equipo y únete a la misma partida.
+
+Si la página no carga, comprueba que la red permite la comunicación entre dispositivos y que el cortafuegos del equipo anfitrión permite el puerto TCP `3000` en la red privada. React se comunica con Java en el propio equipo anfitrión, por lo que puedes mantener `server.address=127.0.0.1` en Spring Boot.
+
+### Cuentas de prueba
+
+- **Jugador.** Crea tu cuenta desde **Register**.
+- **Administrador.** Java crea `admin1` al arrancar una base nueva. Su contraseña se genera automáticamente en `target/rocodromo-admin-password.txt` o puedes elegirla mediante la variable de entorno `ROCODROMO_ADMIN_PASSWORD`. Desde **Users** puedes gestionar las cuentas y crear otros administradores.
+
 <details>
 <summary>Si React indica que el entorno jest/globals es desconocido</summary>
 
