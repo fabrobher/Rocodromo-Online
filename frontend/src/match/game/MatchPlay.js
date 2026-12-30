@@ -139,7 +139,7 @@ export default function MatchPlay() {
         <div>
             {matchInProgress && currentTurn && (
                 <div className="sticky-top d-flex justify-content-center p-2 pe-none">
-                    <div className="d-flex flex-wrap align-items-center justify-content-center gap-2 mw-100 px-3 py-2 rounded-3 text-bg-dark shadow-sm pe-auto">
+                    <div className="turn-banner d-flex flex-wrap align-items-center justify-content-center gap-2 mw-100 px-3 py-2 rounded-3 shadow-sm pe-auto">
                         <div className="fw-bold text-break" role="status" aria-atomic="true">
                             {isYourTurn ? "Your turn" : `${currentTurn}'s turn`}
                         </div>
@@ -148,7 +148,6 @@ export default function MatchPlay() {
                 </div>
             )}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", margin: "30px 0" }}>
-                <h1>Rocodromo</h1>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <span>Match Code:</span>
                     <span className="match-code-box">{code}</span>
@@ -200,6 +199,7 @@ export default function MatchPlay() {
                 <RopeBoard
                     ropesByColor={ropesByColor}
                     inventory={currentPlayer?.ropesInventory}
+                    numberCarabiners={currentPlayer?.numberCarabiners ?? 0}
                     onTakeRope={onTakeRope}
                     onAddCarabiner={onAddCarabiner}
                     onDeleteShortestRope={onDeleteShortestRope}

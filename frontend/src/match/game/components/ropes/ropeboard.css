@@ -18,7 +18,7 @@
   padding: clamp(12px, 2vw, 22px);
   border: 1px solid var(--supply-line);
   border-radius: 14px;
-  background: #f4f3ed;
+  background: var(--app-page-background);
   color: var(--supply-ink);
 }
 
@@ -94,7 +94,7 @@
   width: 100%;
   margin: 0 0 12px;
   border-collapse: collapse;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .rope-supply-table th {
@@ -181,6 +181,30 @@
 .rope-supply-button--take:not(:disabled):hover {
   border-color: #244b39;
   background: #244b39;
+}
+
+.rope-supply-button--longer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 7px 6px;
+  border-color: var(--rope-ink);
+  background: var(--rope-ink);
+  color: #fff;
+}
+
+.rope-supply-button--longer span {
+  font-size: 0.6875rem;
+  white-space: normal;
+}
+
+.rope-supply-button--longer:not(:disabled):hover {
+  border-color: var(--rope-ink);
+  background: color-mix(in srgb, var(--rope-ink) 85%, black);
+  box-shadow: inset 0 0 0 1px #ffffff80;
 }
 
 .rope-supply-button--return {

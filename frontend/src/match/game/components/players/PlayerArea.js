@@ -13,6 +13,8 @@ export default function PlayerArea({ match, players, onToggle, visible, currentU
   const panelId = useId();
   if (!players || players.length === 0) return null;
 
+  const activePlayer = match?.currentTurnPlayer;
+  const isYourTurn = Boolean(activePlayer && activePlayer.username === currentUserUsername);
   const sortedPlayers = [...players].sort((a, b) => {
     if (a.username === currentUserUsername) return -1;
     if (b.username === currentUserUsername) return 1;
@@ -23,26 +25,26 @@ export default function PlayerArea({ match, players, onToggle, visible, currentU
     <aside className={`player-area-container${visible ? "" : " hidden"}`} aria-label="Players">
       <button
         type="button"
-        className="player-area-toggle"
+        className={`player-area-toggle${!visible && isYourTurn ? " player-area-toggle--your-turn" : ""}`}
         aria-controls={panelId}
         aria-expanded={visible}
         onClick={onToggle}
       >
-        {visible ? "Ocultar" : "Mostrar"}
+        {visible ? "Ocultar" : isYourTurn ? "Tu turno · Mostrar" : "Mostrar"}
       </button>
       <div className="player-area-panel" id={panelId} aria-hidden={!visible}>
         <h2 className="player-area-title">Players</h2>
         <div className="player-area-content">
           {sortedPlayers.map((player) => {
             const isYou = player.username === currentUserUsername;
-            const isOnTurn = match?.currentTurnPlayer?.username === player.username;
+            const isOnTurn = activePlayer?.username === player.username;
             const state = PLAYER_STATES[player.playerState];
             const ropes = player.ropesInventory ?? [];
 
             return (
               <article
                 key={player.id ?? player.username}
-                className={`player-card${isOnTurn ? " player-card--on-turn" : ""}`}
+                className={`player-card${isYou ? " player-card--self" : ""}${isOnTurn ? " player-card--on-turn" : ""}`}
                 style={{ "--player-color": getPlayerColor(player.username, players) }}
               >
                 <header className="player-card-header">
@@ -51,8 +53,8 @@ export default function PlayerArea({ match, players, onToggle, visible, currentU
                   {isYou && <span className="player-card-self">You</span>}
                 </header>
                 <div className="player-card-status">
-                  {isOnTurn && <strong>On turn</strong>}
-                  {state && <span>{state}</span>}
+                  {isOnTurn && <strong>{isYou ? "Your turn" : "On turn"}</strong>}
+                  {state && <span className={`player-state player-state--${player.playerState.toLowerCase()}`}>{state}</span>}
                 </div>
                 <dl className="player-card-stats">
                   <div>

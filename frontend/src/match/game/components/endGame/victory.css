@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background: radial-gradient(circle at center, #ffeb3b, #fbc02d);
+  background: var(--app-page-background);
   text-align: center;
   color: #333;
 }
@@ -12,8 +12,7 @@
 .victory-title {
   font-size: 4rem;
   font-weight: bold;
-  color: #fff;
-  text-shadow: 2px 2px 5px #000;
+  color: #203e33;
 }
 
 .victory-subtitle {

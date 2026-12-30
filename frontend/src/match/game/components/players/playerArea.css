@@ -30,6 +30,14 @@
   background-color: #f1f3f5;
 }
 
+.player-area-toggle--your-turn,
+.player-area-toggle--your-turn:hover {
+  border-color: #35654f;
+  background-color: #35654f;
+  color: #fffdf6;
+  white-space: nowrap;
+}
+
 .player-area-toggle:focus-visible {
   outline: 2px solid #285799;
   outline-offset: 2px;
@@ -42,7 +50,7 @@
   max-height: calc(100dvh - 92px);
   border: 1px solid #dfe3e8;
   border-radius: 12px;
-  background-color: #f7f8fa;
+  background-color: var(--app-page-background);
   box-shadow: 0 4px 14px rgba(31, 41, 55, 0.09);
 }
 
@@ -70,9 +78,18 @@
   background-color: #fff;
 }
 
+.player-card--self:not(.player-card--on-turn) {
+  border-color: color-mix(in srgb, var(--player-color) 45%, #e1e5ea);
+  border-inline-start: 4px solid var(--player-color);
+  padding-inline-start: 7px;
+  background-color: color-mix(in srgb, var(--player-color) 9%, #fff);
+}
+
 .player-card--on-turn {
-  border-inline-start: 3px solid var(--player-color);
-  padding-inline-start: 8px;
+  border-color: #6d9477;
+  border-inline-start: 4px solid #35654f;
+  padding-inline-start: 7px;
+  background-color: #edf3e9;
 }
 
 .player-card-header {
@@ -102,27 +119,46 @@
 
 .player-card-self {
   margin-inline-start: auto;
-  color: #59636e;
-  font-size: 0.75rem;
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: #263445;
+  background: color-mix(in srgb, var(--player-color) 18%, #fff);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .player-card-status {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 6px;
+  align-items: center;
+  gap: 4px 6px;
   margin: 2px 0 0 14px;
   color: #59636e;
   font-size: 0.75rem;
 }
 
 .player-card-status strong {
-  color: #263445;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: #35654f;
+  color: #fffdf6;
   font-weight: 650;
 }
 
-.player-card-status strong:not(:last-child)::after {
-  content: "·";
-  margin-inline-start: 6px;
+.player-state--preparing,
+.player-state--climbing {
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #20302b;
+}
+
+.player-state--preparing {
+  background-color: var(--turn-preparing-background);
+}
+
+.player-state--climbing {
+  background-color: var(--turn-climbing-background);
 }
 
 .player-card-stats {

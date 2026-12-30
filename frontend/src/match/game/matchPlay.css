@@ -1,3 +1,47 @@
+.turn-banner {
+    background: #212529;
+    color: #fffdf6;
+}
+
+.turn-action-button {
+    min-width: 104px;
+    padding: 6px 14px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: #20302b;
+    font-weight: 700;
+    font-size: 0.875rem;
+    transition: background-color 0.15s ease;
+}
+
+.turn-action-preparing {
+    background: var(--turn-preparing-background);
+    border-color: #ddc69b;
+}
+
+.turn-action-preparing:hover:not(:disabled) {
+    background: #e6cca2;
+}
+
+.turn-action-climbing {
+    background: var(--turn-climbing-background);
+    border-color: #a7c69a;
+}
+
+.turn-action-climbing:hover:not(:disabled) {
+    background: #afcc9f;
+}
+
+.turn-action-button:focus-visible {
+    outline: 2px solid #fffdf6;
+    outline-offset: 3px;
+}
+
+.turn-action-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .match-code-box {
     border: 2px solid #333;
     padding: 8px 16px;

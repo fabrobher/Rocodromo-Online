@@ -6,6 +6,7 @@ const MAX_ROPES_PER_PLAYER = 3;
 export default function RopeBoard({
   ropesByColor,
   inventory,
+  numberCarabiners = 0,
   onTakeRope,
   onAddCarabiner,
   onDeleteShortestRope,
@@ -36,6 +37,8 @@ export default function RopeBoard({
           const shortest = ropes[0];
           const skippedRopes = Math.min(shortest?.numberCarabiners ?? 0, ropes.length - 1);
           const longerRope = skippedRopes > 0 ? ropes[skippedRopes] : null;
+          const canAddCarabiner = !disabled && numberCarabiners > 0 && ropes.length > 1
+            && (shortest?.numberCarabiners ?? 0) < ropes.length - 1;
           const hasRopeOfColor = carriedRopes.some((rope) => rope.ropeColor?.toLowerCase() === color);
           const highlightReturn = isPreparingTurn && inventoryFull && hasRopeOfColor;
 
@@ -69,16 +72,18 @@ export default function RopeBoard({
                   Take shortest
                 </button>
                 {longerRope && (
-                  <button type="button" className="rope-supply-button"
-                    aria-label={`Take ${longerRope.length} m, skip ${skippedRopes} (${color})`}
+                  <button type="button" className="rope-supply-button rope-supply-button--longer"
+                    aria-label={`Take ${longerRope.name}, ${longerRope.length} m, skip ${skippedRopes}`}
                     onClick={() => onTakeNextRope(color)} disabled={disabled || inventoryFull}>
-                    Take {longerRope.length} m <span>· Skip {skippedRopes}</span>
+                    <strong>Take {longerRope.name}</strong>
+                    <span>{longerRope.length} m · Skip {skippedRopes}</span>
                   </button>
                 )}
                 <div className="rope-supply-tools">
                   <button type="button" className="rope-supply-button"
-                    aria-label={`Add carabiner to the shortest ${color} rope`}
-                    onClick={() => onAddCarabiner(color)} disabled={disabled || ropes.length < 2}>
+                    aria-label={`Add carabiner to ${shortest?.name ?? `the shortest ${color} rope`}`}
+                    title={shortest ? `Add carabiner to ${shortest.name}` : undefined}
+                    onClick={() => onAddCarabiner(color)} disabled={!canAddCarabiner}>
                     Add carabiner
                   </button>
                   <button type="button" className={`rope-supply-button${highlightReturn ? " rope-supply-button--return" : ""}`}

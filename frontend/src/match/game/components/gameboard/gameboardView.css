@@ -7,6 +7,15 @@
   overflow: hidden;
 }
 
+.gameboard-hold--reachable {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px #398449;
+}
+
+.gameboard-hold--reachable:hover,
+.gameboard-hold:focus-visible {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 6px #245d34;
+}
+
 
 .player-marker {
   position: absolute;

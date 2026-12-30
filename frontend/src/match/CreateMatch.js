@@ -85,7 +85,7 @@ export default function CreateMatch() {
         return;
       }
 
-      navigate("/matches");
+      navigate(`/matches/${encodeURIComponent(json?.code ?? payload.code)}/lobby`);
     } catch (err) {
       setError("Unexpected error: " + err.message);
     } finally {

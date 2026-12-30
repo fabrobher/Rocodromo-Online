@@ -1,12 +1,8 @@
-@font-face {
-    font-family: "American Typewriter";
-    src: url("./static/fonts/American Typewriter Bold.ttf") format("truetype");
-    font-weight: 700;
-    font-display: swap;
-}
-
 :root{
-    --app-font-family: "American Typewriter", Georgia, serif;
+    --app-font-family: Rockwell, "Roboto Slab", "Bookman Old Style", Georgia, serif;
+    --app-page-background: #f4f3ed;
+    --turn-preparing-background: #f0dfc0;
+    --turn-climbing-background: #c3dbb6;
     --main-red-color: #c42323;
     --main-blue-color: #2333c4;
     --main-green-color: #23c483;
@@ -19,6 +15,16 @@ body {
     --bs-body-font-family: var(--app-font-family);
     --bs-font-monospace: var(--app-font-family);
     font-family: var(--app-font-family);
+}
+
+.app-shell {
+    display: flow-root;
+    min-height: 100vh;
+    background-color: var(--app-page-background);
+}
+
+.app-shell--home {
+    background-color: transparent;
 }
 
 body :is(button, input, select, textarea, code, kbd, pre, samp) {

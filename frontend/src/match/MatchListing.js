@@ -11,8 +11,6 @@ import {
   CardBody,
   CardTitle,
   Badge,
-  Row,
-  Col,
 } from "reactstrap";
 import JoinModal from "../components/modal/JoinModal";
 import tokenService from "../services/token.service";
@@ -40,7 +38,7 @@ export default function MatchListing() {
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [role, setRole] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 6;
+  const itemsPerPage = 9;
 
   const modal = getErrorModal(setVisible, visible, message);
 
@@ -158,7 +156,7 @@ export default function MatchListing() {
         </div>
       ) : (
         <>
-          <Row className="match-grid">
+          <div className="match-grid">
             {currentMatches.map((match) => {
               const status = (match.statusGame || "UNKNOWN").toUpperCase();
               const isCreator = username === match.playerCreator;
@@ -170,8 +168,7 @@ export default function MatchListing() {
                   : `${match.users.length} players`;
 
               return (
-                <Col key={match.id} md="6" lg="4" className="match-col">
-                  <Card className="match-card project-font">
+                  <Card key={match.id} className="match-card project-font">
                     <CardBody>
                       <div className="card-top">
                         <CardTitle tag="h5" className="match-name">
@@ -213,10 +210,9 @@ export default function MatchListing() {
                       </div>
                     </CardBody>
                   </Card>
-                </Col>
               );
             })}
-          </Row>
+          </div>
 
           <div className="pagination-wrapper">
             <Pagination aria-label="Page navigation" className="justify-content-center">

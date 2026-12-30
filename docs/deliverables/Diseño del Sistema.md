@@ -906,21 +906,33 @@ La barra fija durante el desplazamiento muestra **Your turn** al jugador activo 
 
 **End turn** se resalta en rojo encima del tablero y debajo de la lista de **Players** para poder acabar el turno desde las dos zonas de juego. Puede usarse en preparación sin tomar cuerda y, al escalar, cuando ya hay al menos un movimiento válido y el turno sigue activo. El servidor valida quién puede actuar y bloquea la fila de la partida durante las mutaciones del juego.
 
+El aviso superior conserva su fondo oscuro. Los botones **Preparing** y **Climbing** utilizan beige y verde suave respectivamente, con etiquetas de texto sin emojis. Las etiquetas de estado del panel derecho utilizan los mismos colores para distinguir ambas fases. El panel resalta en verde la tarjeta activa e identifica al jugador local mediante la etiqueta **You**. Cuando espera, su tarjeta conserva un borde y fondo suave de su propio color para distinguirla de las demás. Si el panel está cerrado durante su turno, el botón de apertura también lo anuncia.
+
+La información del turno y la identidad de cada jugador se concentra en el aviso superior y en las propias tarjetas del panel derecho. Las etiquetas **Your turn**, **On turn** y **You** permiten distinguir el papel de cada participante. El estado **Waiting** y la elección de acción se presentan con un tono neutro. Así se evita repetir la información en recuadros independientes y se aprovecha el espacio del panel para mostrar los recursos.
+
 ### Decisión 12. Ayudas de escalada y resolución automática
 
 La versión web muestra la distancia al pasar el cursor sobre una presa para poder comparar el recorrido con las longitudes del inventario. El jugador selecciona la presa de destino y `MatchService` usa la cuerda más larga de su inventario que coincida con su color. Comprueba la distancia entre presas y devuelve la cuerda a la reserva tras un movimiento válido o una caída por longitud.
+
+Durante **Climbing**, `GameboardView` resalta con un borde verde las presas libres alcanzables por el jugador activo. El cálculo usa la distancia sin redondear y las cuerdas del color correspondiente en su inventario. Para la salida gratuita, resalta las presas libres situadas a 15 metros o menos de altura. La indicación se recalcula al cambiar la posición, el inventario o el turno. Las demás presas siguen siendo seleccionables durante la escalada para conservar las consecuencias de los intentos fallidos y las caídas.
+
+El resalte de las presas funciona como una ayuda visual directa sobre el tablero. El contador **Climbs** permanece encima de la pared para mostrar el progreso del turno. Se ha prescindido de una leyenda adicional sobre las presas alcanzables para mantener despejada esta zona.
 
 ### Decisión 13. Reserva centrada y legible por colores
 
 Se ubica la reserva bajo la pared con márgenes simétricos, de modo que abrir o cerrar el panel lateral no desplace las cuerdas. Las familias usan una cuadrícula adaptable. Dentro de cada familia, la longitud y los mosquetones se alinean en columnas y los nombres se resaltan con un fondo suave y texto del color del grupo. Con el inventario lleno, los botones **Return rope** disponibles recuperan el color de su familia.
 
-Las operaciones de preparación se distinguen en la reserva. **Take shortest** selecciona la cuerda más corta. **Add carabiner** deja un mosquetón en esa cuerda. La opción de tomar una más larga muestra la longitud elegible y el número de posiciones que se saltan. Tomar cualquiera de las dos cuerdas entrega los mosquetones que lleve y cierra el turno.
+Las operaciones de preparación se distinguen en la reserva. **Take shortest** selecciona la cuerda más corta. **Add carabiner** deja un mosquetón en esa cuerda. La opción de tomar una más larga se destaca mediante un botón del color de su familia que muestra el nombre completo, la longitud y el número de posiciones que se saltan. Al añadir mosquetones, el contenido del botón y el contador de la cuerda se actualizan según la reserva disponible. La tabla conserva el estilo habitual de sus filas y el cambio se comunica a través de los propios controles. Tomar cualquiera de las dos cuerdas entrega los mosquetones que lleve y cierra el turno.
+
+El botón **Add carabiner** se desactiva si el jugador no dispone de mosquetones, queda una sola cuerda en el grupo o la cuerda más corta ha alcanzado el límite permitido por las cuerdas restantes de ese color. El aspecto gris coincide con el de las demás acciones no disponibles y el servidor mantiene su validación de las reglas.
+
+La reserva utiliza una tipografía común con dígitos legibles y un tamaño de 13 píxeles para las filas de la tabla, facilitando la lectura de longitudes, identificadores y contadores.
 
 ### Decisión 14. Jerarquía visual del lobby y tipografía común
 
 La sala de espera agrupa en áreas diferenciadas los participantes, el progreso de preparación y la invitación privada. Cada participante tiene un estado visible y el comienzo se anuncia con la cuenta atrás. El panel de jugadores del tablero usa tarjetas con el estado de turno, los recursos y las cuerdas de cada participante.
 
-La paleta de la sala de espera se reutiliza en la reserva y en el manual. La variable `--app-font-family` define American Typewriter para la interfaz React a partir del archivo de fuente incluido en el proyecto. El listado usa ámbar, azul y violeta para distinguir los estados sin empezar, en curso y terminado. El nombre del estado acompaña al color.
+La paleta de la sala de espera se reutiliza en el resto de la interfaz. La variable `--app-page-background` centraliza el fondo beige (`#f4f3ed`) de las pantallas, con la portada como excepción para conservar su imagen. La variable `--app-font-family` establece Rockwell como tipografía común de la interfaz React, con Roboto Slab, Bookman Old Style y Georgia como alternativas del sistema. Su estilo de serifas rectas recuerda a la rotulación de los juegos de mesa y permite distinguir los dígitos en tamaños pequeños. El listado usa ámbar, azul y violeta para distinguir los estados sin empezar, en curso y terminado. El nombre del estado acompaña al color.
 
 ### Decisión 15. Manual integrado en la navegación
 
@@ -940,7 +952,7 @@ El formulario público **Register** crea exclusivamente jugadores. `AuthService`
 
 ### Decisión 18. Administración inicial y continuidad del rol
 
-El componente `InitialAdmin` crea el primer administrador si no existe ninguno. Utiliza `admin1` o el siguiente nombre libre y obtiene la contraseña de la configuración local o de un archivo generado en `target/`. Las credenciales de prueba quedan fuera del repositorio.
+El entorno local inicializa diez jugadores y un administrador de prueba mediante `data.sql`. Si la base no contiene administradores, el componente `InitialAdmin` crea uno con el nombre `admin1` o el siguiente nombre libre y obtiene la contraseña de la configuración local o de un archivo generado en `target/`.
 
 El panel **Users** permite crear cuentas con los roles `PLAYER` y `ADMIN`. Al editar, una contraseña vacía conserva la existente. `UserService` comprueba que quede otro administrador antes de retirar ese rol o eliminar una cuenta. `AuthoritiesRepository` bloquea la fila del rol durante estas operaciones para que las peticiones simultáneas respeten la restricción, y `UserRepository` cuenta los demás administradores.
 
@@ -949,6 +961,12 @@ El panel **Users** permite crear cuentas con los roles `PLAYER` y `ADMIN`. Al ed
 Un ordenador ejecuta React en el puerto `3000` y Spring Boot en el `8080`. Los demás jugadores acceden a React mediante la IP local del anfitrión. La interfaz utiliza rutas relativas `/api/v1` y el proxy de desarrollo de `frontend/package.json` reenvía las peticiones a `http://127.0.0.1:8080` en el propio anfitrión.
 
 Esta organización permite que todos los clientes compartan el backend y la base H2 en memoria sin configurar una IP concreta en el código. La puesta en marcha y las instrucciones de conexión aparecen en el README. El despliegue público y la persistencia de datos entre reinicios quedan como trabajo futuro.
+
+### Decisión 20. Acceso directo al lobby al crear una partida
+
+Cuando el servidor confirma la creación de una partida, `CreateMatch` usa el código recibido en la respuesta para navegar directamente a `/matches/{code}/lobby`. El flujo es igual para partidas públicas y privadas y permite al creador acceder inmediatamente a los participantes, la invitación y el estado de preparación desde la sala de espera.
+
+El listado de partidas utiliza una cuadrícula CSS de tres columnas y muestra hasta nueve partidas por página. En pantallas más estrechas se adapta a dos columnas y, en móviles, a una. Cada tarjeta ocupa el ancho disponible de su columna.
 
 
 ## Refactorizaciones aplicadas

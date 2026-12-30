@@ -1,6 +1,12 @@
 # Rocódromo
 
 <p align="center">
+  <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="32%" alt="Climbing board and player panel"></a>
+  <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="32%" alt="Match listing"></a>
+  <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="32%" alt="Match lobby"></a>
+</p>
+
+<p align="center">
   <a href="#features"><img src="https://img.shields.io/badge/Players-2--4-blue" alt="Players 2-4"></a>
   <a href="#features"><img src="https://img.shields.io/badge/Matches-Public%20and%20private-0f766e" alt="Matches Public and private"></a>
   <a href="#features"><img src="https://img.shields.io/badge/Interactive%20board-6d28d9" alt="Interactive board"></a>
@@ -28,14 +34,14 @@ Follow the [local setup](#local-setup) to run the game on your computer. The **M
 ### 1. Create or join a match
 
 1. Create an account with **Register** or sign in with **Login**.
-2. Select **View matches** on the home page. In **Matches**, select **Create match** to start a public or private match, or **Join** to enter an existing one. To join a private match, use the code that can be copied from its waiting room.
+2. Select **View matches** on the home page. In **Matches**, select **Create match** to create a public or private match and open its lobby, or **Join** to enter an existing one. To join a private match, use the code that can be copied from its waiting room.
 3. Select **Ready**. Once 2 to 4 players have joined and everyone is ready, the board opens after a five-second countdown.
 
 The match creator goes first. Each player starts at **START** with two carabiners and no ropes.
 
 ### 2. Choose what to do on your turn
 
-When the banner says **Your turn**, choose **Preparing** to manage your equipment or **Climbing** to move up the wall. You can scroll through the board before deciding and check each player's equipment in **Players**.
+When the banner says **Your turn**, choose **Preparing** to manage your equipment or **Climbing** to move up the wall. You can scroll through the board before deciding and check each player's equipment in **Players**. Your card is marked **You**.
 
 ### 3. Prepare ropes and carabiners
 
@@ -44,15 +50,15 @@ The **Rope supply** beneath the board groups ropes by colour and lists the short
 | Button | What it does |
 | --- | --- |
 | **Take shortest** | Take the shortest available rope of the selected colour. Any carabiners on that rope go into your inventory. |
-| **Add carabiner** | Place one of your carabiners on the shortest available rope of that colour. Each carabiner on that rope lets you skip one position. Use the button showing the length and **Skip** to take the indicated longer rope. Carabiners stay on any ropes left in the supply. |
+| **Add carabiner** | Place one of your carabiners on the shortest available rope of that colour. Each carabiner on that rope lets you skip one position. Use the highlighted button showing the rope name, length and **Skip** to take the indicated longer rope. Carabiners stay on any ropes left in the supply. |
 | **Return rope** | Return the shortest rope of that colour from your inventory. If you already carry three ropes, return one first. The buttons for the colours you carry are highlighted when your inventory is full. |
 
-For example, if the two shortest available red ropes are 28.65 m and 38.65 m, a single carabiner on the first enables **Take 38.65 m · Skip 1**. Taking a rope ends your turn. You can also select **End turn** without taking one.
+For example, if the two shortest available red ropes are Red Rope 1 and Red Rope 2, measuring 28.65 m and 38.65 m, a single carabiner on the first enables **Take Red Rope 2 · 38.65 m · Skip 1**. Taking a rope ends your turn. You can also select **End turn** without taking one.
 
 ### 4. Climb
 
 1. Your first move from **START** is free. Choose an unoccupied hold at a **height of 15 m or less**.
-2. For every later move, you need a rope that matches the destination hold's colour. Hover over a hold to see its colour and distance from your position. The game automatically uses the longest rope you carry of that colour. If it reaches, you move to the hold and the rope goes back to the supply.
+2. For every later move, you need a rope that matches the destination hold's colour. Hover over a hold to see its colour and distance from your position. Reachable holds are outlined in green during your climbing turn. The game automatically uses the longest rope you carry of that colour. If it reaches, you move to the hold and the rope goes back to the supply.
 3. You can make **up to three valid moves** per turn, including the free start. Check the **Climbs** counter. Your turn ends after the third valid move or when you run out of ropes after a move. You can select **End turn** after a valid move if your turn is still active.
 
 | When you try to climb… | What happens |
@@ -84,7 +90,7 @@ The player on the **highest level** wins. Among players on the same level, the *
 
 - The turn banner stays visible as you scroll. **Preparing** and **Climbing** appear in the banner, and the red **End turn** button appears above the board and below **Players** when you can use it.
 - The waiting room shows who is ready, the countdown and an invitation code you can copy for private matches.
-- The rope supply stays centred when **Players** opens or closes. Rope names use their group's colour. The waiting room, supply and manual share a colour palette, and the React interface uses American Typewriter.
+- The rope supply stays centred when **Players** opens or closes. Rope names use their group's colour. The waiting room, supply and manual share a colour palette, and Rockwell is the preferred typeface of the React interface.
 - The match list uses amber for matches that have yet to start, blue for matches in progress and violet for finished matches.
 
 ## Local setup
@@ -111,8 +117,12 @@ Start Java and React on one computer. Other players on the same network can open
 
 ### Test accounts
 
-- **Player.** Create an account using **Register**.
-- **Administrator.** Java creates `admin1` when starting with a new database. The generated password is stored in `target/rocodromo-admin-password.txt`. You can also choose it using the `ROCODROMO_ADMIN_PASSWORD` environment variable. Use **Users** to manage accounts and create other administrators.
+| Role | Username | Test password |
+|---|---|---|
+| Player | `player1` through `player10` | `0wn3r` |
+| Administrator | `admin1` | `4dm1n` |
+
+These accounts are available when starting the local environment. You can also create your own account using **Register**. Administrators can manage users and create other administrators from **Users**.
 
 ## Technology and documentation
 

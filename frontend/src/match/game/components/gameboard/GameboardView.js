@@ -27,14 +27,29 @@ function getPlayerColor(username) {
 */
 
 const calculateDistance = (hold, currentPlayer) => {
-  if (!currentPlayer?.currentHold) return "";
+  if (!currentPlayer?.currentHold) return hold.position_y;
 
   const dx = hold.position_x - currentPlayer.currentHold.position_x;
   const dy = hold.position_y - currentPlayer.currentHold.position_y;
 
-  return Math.sqrt(dx * dx + dy * dy).toFixed(1); // Redondeamos a 1 decimal
+  return Math.sqrt(dx * dx + dy * dy);
 };
 
+function isReachableHold(hold, player) {
+  if (!player || hold.isThereAPlayer || (player.currentHold?.id != null && player.currentHold.id === hold.id)) {
+    return false;
+  }
+
+  const startLineCrossed = player.startLineCrossed ?? player.isStartLineCrossed ?? (player.currentHold?.position_y > 0);
+  if (!startLineCrossed) {
+    return hold.position_y <= 15;
+  }
+
+  const distance = calculateDistance(hold, player);
+  return (player.ropesInventory ?? []).some(
+    (rope) => rope.ropeColor === hold.holdColor && rope.length >= distance
+  );
+}
 
 
 const getHoldStyle = (hold, canClick) => {
@@ -158,6 +173,36 @@ export default function GameboardView({ sections, onHoldClick, currentPlayer, ma
 
   const startPlayerMarkers = createStartPlayerMarkers();
 
+  const renderHold = (hold, key) => {
+    const reachable = Boolean(onHoldClick) && isReachableHold(hold, currentPlayer);
+    const distance = currentPlayer?.currentHold ? ` | Distance: ${calculateDistance(hold, currentPlayer).toFixed(1)} m` : "";
+
+    return (
+      <button
+        key={key}
+        type="button"
+        className={reachable ? "gameboard-hold gameboard-hold--reachable" : "gameboard-hold"}
+        aria-disabled={!onHoldClick}
+        style={getHoldStyle(hold, Boolean(onHoldClick))}
+        title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})${distance}${reachable ? " | Within reach" : ""}`}
+        onClick={() => onHoldClick?.(hold.id)}
+      >
+        {hold.isThereAPlayer && hold.occupiedByUsername && (
+          <div
+            className="player-marker"
+            title={hold.occupiedByUsername}
+            style={{
+              backgroundColor: getPlayerColor(hold.occupiedByUsername),
+              color: "white",
+            }}
+          >
+            {hold.occupiedByUsername}
+          </div>
+        )}
+      </button>
+    );
+  };
+
   return (
     <div
       className="gameboard-container"
@@ -211,68 +256,10 @@ export default function GameboardView({ sections, onHoldClick, currentPlayer, ma
       {sections.map((section) => (
         <React.Fragment key={section.level}>
           {/* Stage Izquierda */}
-          {section.stageLeft?.holds.map((hold, i) => (
-            <button
-              key={`left-${section.level}-${i}`}
-              type="button"
-              aria-disabled={!onHoldClick}
-              style={getHoldStyle(hold, Boolean(onHoldClick))}
-              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})${
-              currentPlayer && currentPlayer.currentHold
-                ? ` | Distance: ${calculateDistance(hold, currentPlayer)}`
-                : ""
-            }`}
-              onClick={() => onHoldClick?.(hold.id)}
-            >
-              {hold.isThereAPlayer && hold.occupiedByUsername && (
-                <div
-                  className="player-marker"
-                  title={hold.occupiedByUsername}
-                  style={{
-                    backgroundColor: getPlayerColor(hold.occupiedByUsername),
-                    color: "white",
-                  }}
-                >
-                  {hold.occupiedByUsername}
-                </div>
-              )}
-
-            </button>
-          ))}
+          {section.stageLeft?.holds.map((hold, i) => renderHold(hold, `left-${section.level}-${i}`))}
 
           {/* Stage Derecha */}
-          {section.stageRight?.holds.map((hold, i) => (
-            <button
-              key={`right-${section.level}-${i}`}
-              type="button"
-              aria-disabled={!onHoldClick}
-              style={getHoldStyle(hold, Boolean(onHoldClick))}
-              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})${
-                currentPlayer && currentPlayer.currentHold
-                  ? ` | Distance: ${calculateDistance(hold, currentPlayer)}m `
-                  : ""
-              }`}
-              onClick={() => onHoldClick?.(hold.id)}
-            >
-              {hold.isThereAPlayer && hold.occupiedByUsername && (
-                <div
-                  className="player-marker"
-                  title={hold.occupiedByUsername}
-                  style={{
-                    backgroundColor: getPlayerColor(hold.occupiedByUsername),
-                    color: "white",
-                  }}
-                >
-                  {hold.occupiedByUsername}
-                </div>
-              )}
-
-
-            </button>
-          ))}
-
-
-        
+          {section.stageRight?.holds.map((hold, i) => renderHold(hold, `right-${section.level}-${i}`))}
 
           {getStageLineStyle(section.level) && (
             <div style={getStageLineStyle(section.level)} />

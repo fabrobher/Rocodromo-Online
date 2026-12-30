@@ -1,6 +1,12 @@
 # Rocódromo
 
 <p align="center">
+  <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="32%" alt="Plateau d’escalade et panneau des joueurs"></a>
+  <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="32%" alt="Liste des parties"></a>
+  <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="32%" alt="Salle d’attente"></a>
+</p>
+
+<p align="center">
   <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Joueurs-2--4-blue" alt="Joueurs 2-4"></a>
   <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Parties-Publiques%20et%20priv%C3%A9es-0f766e" alt="Parties Publiques et privées"></a>
   <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Plateau%20interactif-6d28d9" alt="Plateau interactif"></a>
@@ -28,14 +34,14 @@ Suivez les étapes d’[installation locale](#installation-locale) pour lancer l
 ### 1. Créer ou rejoindre une partie
 
 1. Créez un compte avec **Register** ou connectez-vous avec **Login**.
-2. Sur la page d’accueil, sélectionnez **View matches**. Dans **Matches**, utilisez **Create match** pour créer une partie publique ou privée, ou **Join** pour rejoindre une partie existante. Pour rejoindre une partie privée, utilisez le code que l’on peut copier depuis sa salle d’attente.
+2. Sur la page d’accueil, sélectionnez **View matches**. Dans **Matches**, utilisez **Create match** pour créer une partie publique ou privée et ouvrir sa salle d’attente, ou **Join** pour rejoindre une partie existante. Pour rejoindre une partie privée, utilisez le code que l’on peut copier depuis sa salle d’attente.
 3. Appuyez sur **Ready**. Quand la partie réunit entre 2 et 4 joueurs et que tout le monde est prêt, le plateau s’ouvre après un compte à rebours de cinq secondes.
 
 La personne qui a créé la partie joue en premier. Chaque joueur commence à **START** avec deux mousquetons et aucune corde.
 
 ### 2. Choisir une action à son tour
 
-Quand le bandeau affiche **Your turn**, choisissez **Preparing** pour gérer votre matériel ou **Climbing** pour escalader. Vous pouvez faire défiler le plateau avant de choisir et consulter le matériel de chaque participant dans **Players**.
+Quand le bandeau affiche **Your turn**, choisissez **Preparing** pour gérer votre matériel ou **Climbing** pour escalader. Vous pouvez faire défiler le plateau avant de choisir et consulter le matériel de chaque participant dans **Players**. Votre carte porte la mention **You**.
 
 ### 3. Préparer les cordes et les mousquetons
 
@@ -44,15 +50,15 @@ Sous le plateau, **Rope supply** regroupe les cordes par couleur, de la plus cou
 | Bouton | Effet |
 | --- | --- |
 | **Take shortest** | Prenez la corde disponible la plus courte de la couleur choisie. Les mousquetons déjà fixés à cette corde rejoignent votre équipement. |
-| **Add carabiner** | Fixez un de vos mousquetons à la corde disponible la plus courte de cette couleur. Chaque mousqueton présent sur cette corde permet de sauter une position. Utilisez le bouton qui affiche la longueur et **Skip** pour prendre la corde plus longue indiquée. Les mousquetons restent sur les cordes laissées dans la réserve. |
+| **Add carabiner** | Fixez un de vos mousquetons à la corde disponible la plus courte de cette couleur. Chaque mousqueton présent sur cette corde permet de sauter une position. Utilisez le bouton mis en évidence qui affiche le nom, la longueur et **Skip** pour prendre la corde plus longue indiquée. Les mousquetons restent sur les cordes laissées dans la réserve. |
 | **Return rope** | Remettez dans la réserve la corde la plus courte de cette couleur parmi celles que vous portez. Si vous avez déjà trois cordes, rendez-en une pour libérer une place. Les boutons des couleurs que vous portez sont alors mis en évidence. |
 
-Par exemple, si les deux cordes rouges disponibles les plus courtes mesurent 28,65 m et 38,65 m, un seul mousqueton sur la première rend l’option **Take 38.65 m · Skip 1** disponible. Prendre une corde termine votre tour. Vous pouvez aussi appuyer sur **End turn** sans prendre de corde.
+Par exemple, si les deux cordes rouges disponibles les plus courtes sont Red Rope 1 et Red Rope 2, de 28,65 m et 38,65 m, un seul mousqueton sur la première rend l’option **Take Red Rope 2 · 38.65 m · Skip 1** disponible. Prendre une corde termine votre tour. Vous pouvez aussi appuyer sur **End turn** sans prendre de corde.
 
 ### 4. Escalader
 
 1. Votre premier déplacement depuis **START** est gratuit. Choisissez une prise libre située à **15 m de hauteur ou moins**.
-2. Pour chaque déplacement suivant, vous avez besoin d’une corde de la couleur de la prise visée. Survolez une prise pour connaître sa couleur et la distance depuis votre position. Le jeu sélectionne automatiquement la plus longue corde de cette couleur dans votre équipement. Si elle atteint la prise, vous vous y déplacez et la corde retourne à la réserve.
+2. Pour chaque déplacement suivant, vous avez besoin d’une corde de la couleur de la prise visée. Survolez une prise pour connaître sa couleur et la distance depuis votre position. Les prises accessibles sont signalées par un contour vert pendant votre escalade. Le jeu sélectionne automatiquement la plus longue corde de cette couleur dans votre équipement. Si elle atteint la prise, vous vous y déplacez et la corde retourne à la réserve.
 3. Vous pouvez enchaîner **jusqu’à trois déplacements valides** par tour, départ gratuit compris. Consultez le compteur **Climbs**. Le tour se termine au troisième déplacement valide ou si vous n’avez plus de corde après un déplacement. Après un déplacement valide, vous pouvez appuyer sur **End turn** si votre tour est toujours en cours.
 
 | Lors d’une tentative… | Résultat |
@@ -84,7 +90,7 @@ Le joueur au **niveau le plus élevé** l’emporte. À niveau égal, la **prise
 
 - Le bandeau du tour reste visible pendant le défilement. Les boutons **Preparing** et **Climbing** apparaissent dans le bandeau. Le bouton rouge **End turn** apparaît au-dessus du plateau et sous **Players** lorsqu’il est disponible.
 - La salle d’attente affiche l’état de préparation des joueurs, le compte à rebours et un code d’invitation à copier pour les parties privées.
-- La réserve reste centrée quand **Players** s’ouvre ou se ferme. Les noms des cordes reprennent la couleur de leur groupe. La salle d’attente, la réserve et le manuel partagent la même palette, et l’interface React utilise American Typewriter.
+- La réserve reste centrée quand **Players** s’ouvre ou se ferme. Les noms des cordes reprennent la couleur de leur groupe. La salle d’attente, la réserve et le manuel partagent la même palette, et Rockwell est la police privilégiée de l’interface React.
 - La liste des parties utilise l’ambre pour les parties qui attendent de démarrer, le bleu pour les parties en cours et le violet pour les parties terminées.
 
 ## Installation locale
@@ -111,8 +117,12 @@ Démarrez Java et React sur un seul ordinateur. Les autres joueurs connectés au
 
 ### Comptes de test
 
-- **Joueur.** Créez un compte depuis **Register**.
-- **Administrateur.** Java crée `admin1` au démarrage d’une nouvelle base de données. Le mot de passe généré est enregistré dans `target/rocodromo-admin-password.txt`. Vous pouvez également le choisir avec la variable d’environnement `ROCODROMO_ADMIN_PASSWORD`. Depuis **Users**, gérez les comptes et créez d’autres administrateurs.
+| Rôle | Identifiant | Mot de passe de test |
+|---|---|---|
+| Joueur | `player1` à `player10` | `0wn3r` |
+| Administrateur | `admin1` | `4dm1n` |
+
+Ces comptes sont disponibles au démarrage de l’environnement local. Vous pouvez également créer votre propre compte depuis **Register**. Les administrateurs peuvent gérer les utilisateurs et créer d’autres administrateurs depuis **Users**.
 
 ## Technologies et documentation
 

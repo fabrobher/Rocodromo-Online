@@ -83,7 +83,7 @@ Las historias describen los requisitos de la versión web. Las imágenes de los 
 |-----|
 |![Mockup mosquetones](./images/mock-ups/hu-4.png)|
 |![Mockup mosquetones](./images/mock-ups/hu-4-2.png)|
-|**Add carabiner** coloca un mosquetón del jugador en la cuerda más corta disponible del color elegido. Cada mosquetón de esa cuerda permite saltar una posición en el grupo. La opción de tomar una cuerda más larga muestra la longitud y cuántas se omiten mediante **Skip**. Al tomar una cuerda, sus mosquetones pasan al inventario personal y termina el turno.|
+|**Add carabiner** coloca un mosquetón del jugador en la cuerda más corta disponible del color elegido. Cada mosquetón de esa cuerda permite saltar una posición en el grupo. El botón destacado para tomar una cuerda más larga muestra su nombre, longitud y cuántas se omiten mediante **Skip**. **Add carabiner** se desactiva cuando el jugador no tiene mosquetones o no puede añadir otro a esa cuerda. Al tomar una cuerda, sus mosquetones pasan al inventario personal y termina el turno.|
 
 ### HU-05: Cambio de turno automático ([ISSUE])
 |Como jugador quiero que el sistema cambie automáticamente el turno al cumplirse las condiciones de cierre para mantener el flujo de la partida.|
@@ -95,7 +95,7 @@ Las historias describen los requisitos de la versión web. Las imágenes de los 
 ### HU-06: Validar escalada antes del movimiento ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605970&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C347))
 |Como jugador quiero que el sistema valide si una cuerda es válida para escalar antes de mover al personaje para evitar movimientos inválidos.|
 |-----|
-|Después de la salida gratuita, el jugador elige una presa libre. El sistema selecciona la cuerda más larga del inventario que coincida con el color de la presa y comprueba su longitud. El tablero muestra el color y la distancia al pasar el cursor sobre la presa.|
+|Después de la salida gratuita, el jugador elige una presa libre. El sistema selecciona la cuerda más larga del inventario que coincida con el color de la presa y comprueba su longitud. El tablero muestra el color y la distancia al pasar el cursor sobre la presa y resalta en verde las presas alcanzables durante la escalada propia, incluidas las opciones válidas para la salida gratuita.|
 
 ### HU-07: Mostrar motivo de fallo de escalada ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605982&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C348))
 |Como jugador quiero que el sistema me indique por qué ha fallado una escalada para entender la regla aplicada.|
@@ -165,6 +165,7 @@ Las historias describen los requisitos de la versión web. Las imágenes de los 
 Como jugador, quiero saber en todo momento de quién es el turno y disponer de un control para ceder el mío.
 
 - El aviso permanece visible al desplazarse y muestra **Your turn** al jugador activo, o su nombre al resto.
+- **Players** identifica al jugador activo mediante su tarjeta resaltada y la fase del turno. El jugador local conserva la etiqueta **You** y el color de su tarjeta durante la espera. Las fases **Preparing** y **Climbing** se distinguen con beige y verde suave.
 - **End turn** se muestra en rojo encima del tablero y debajo de la lista de **Players**. Está disponible durante **Preparing**, incluso sin tomar cuerda, y durante **Climbing** después de una escalada válida si el turno sigue activo.
 
 ### HU-18. Entrar en una partida desde la sala de espera
@@ -172,6 +173,7 @@ Como jugador, quiero saber en todo momento de quién es el turno y disponer de u
 Como jugador, quiero ver cuántos participantes han entrado y quiénes están listos para empezar juntos.
 
 - La sala muestra los participantes, sus estados y la capacidad de cuatro jugadores. En partidas privadas ofrece un botón para copiar el código.
+- Al crear una partida pública o privada, la aplicación abre directamente su sala de espera.
 - **Ready** y **Not Ready** cambian el estado propio. Con un mínimo de dos participantes y todos listos, comienza una cuenta atrás de cinco segundos. Al completar el arranque, la aplicación abre el tablero.
 
 ### HU-19. Consultar el manual de la versión web
@@ -225,7 +227,9 @@ Como jugador, quiero conectarme desde otro ordenador de la misma red para partic
 ### Requisitos de interfaz
 
 - La sala de espera agrupa participantes, preparación e invitación. El panel plegable **Players** identifica al jugador activo y muestra sus turnos, mosquetones y cuerdas.
-- La reserva permanece centrada al abrir o cerrar **Players** y adapta sus columnas al ancho disponible. El frontal React usa la tipografía American Typewriter.
+- La reserva permanece centrada al abrir o cerrar **Players** y adapta sus columnas al ancho disponible. El frontal React usa Rockwell como tipografía común por su estética de juego de mesa y la legibilidad de sus números.
+- Durante la escalada, las presas válidas para el jugador activo se distinguen con un borde verde. Al preparar, el botón para obtener una cuerda más larga indica su nombre, longitud y posiciones saltadas, y utiliza el color de su familia.
+- El fondo beige de la sala de espera se aplica al resto de pantallas. La portada conserva su imagen.
 - **View matches** abre el listado desde la portada. Las tarjetas identifican el estado con una etiqueta y un color: ámbar para partidas sin empezar, azul para partidas en curso y violeta para partidas terminadas.
 
 ## Diagrama conceptual del sistema

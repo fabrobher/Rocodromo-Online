@@ -4,7 +4,7 @@
   --manual-line: #e2e7e0;
   min-height: calc(100vh - 66px);
   padding: clamp(18px, 4vw, 48px) clamp(14px, 4vw, 36px);
-  background: #f4f3ed;
+  background: var(--app-page-background);
   color: var(--manual-ink);
 }
 

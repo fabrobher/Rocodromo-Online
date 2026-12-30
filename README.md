@@ -3,6 +3,12 @@
 <p align="center"><strong>Juego de mesa de escalada para 2 a 4 jugadores, en el navegador.</strong></p>
 
 <p align="center">
+  <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="32%" alt="Tablero y panel de jugadores"></a>
+  <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="32%" alt="Listado de partidas"></a>
+  <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="32%" alt="Sala de espera"></a>
+</p>
+
+<p align="center">
   <a href="#funcionalidades"><img src="https://img.shields.io/badge/Jugadores-2--4-blue" alt="Jugadores 2-4"></a>
   <a href="#funcionalidades"><img src="https://img.shields.io/badge/Partidas-P%C3%BAblicas%20y%20privadas-0f766e" alt="Partidas Públicas y privadas"></a>
   <a href="#funcionalidades"><img src="https://img.shields.io/badge/Tablero%20interactivo-6d28d9" alt="Tablero interactivo"></a>
@@ -81,8 +87,12 @@ Si la página no carga, comprueba que la red permite la comunicación entre disp
 
 ### Cuentas de prueba
 
-- **Jugador.** Crea tu cuenta desde **Register**.
-- **Administrador.** Java crea `admin1` al arrancar una base nueva. Su contraseña se genera automáticamente en `target/rocodromo-admin-password.txt` o puedes elegirla mediante la variable de entorno `ROCODROMO_ADMIN_PASSWORD`. Desde **Users** puedes gestionar las cuentas y crear otros administradores.
+| Rol | Usuario | Contraseña de prueba |
+|---|---|---|
+| Jugador | `player1` a `player10` | `0wn3r` |
+| Administrador | `admin1` | `4dm1n` |
+
+Estas cuentas están disponibles al iniciar el entorno local. También puedes crear tu propia cuenta desde **Register**. Desde **Users**, el administrador puede gestionar usuarios y crear otros administradores.
 
 <details>
 <summary>Si React indica que el entorno jest/globals es desconocido</summary>
@@ -105,14 +115,14 @@ La pestaña **Manual** de la aplicación ofrece las reglas en español, inglés 
 ### 1. Crear una partida o unirte
 
 1. Crea una cuenta desde **Register** o inicia sesión desde **Login**.
-2. Desde la portada, pulsa **View matches**. En **Matches**, usa **Create match** para crear una partida pública o privada, o **Join** para unirte a una existente. Para entrar en una privada, usa el código que se puede copiar desde su sala de espera.
+2. Desde la portada, pulsa **View matches**. En **Matches**, usa **Create match** para crear una partida pública o privada y abrir su lobby, o **Join** para unirte a una existente. Para entrar en una privada, usa el código que se puede copiar desde su sala de espera.
 3. Pulsa **Ready**. Cuando haya entre 2 y 4 jugadores y todos estén listos, el tablero se abre tras una cuenta atrás de cinco segundos.
 
 Quien creó la partida juega primero. Cada jugador empieza en **START** con dos mosquetones y ninguna cuerda.
 
 ### 2. Elegir qué hacer en tu turno
 
-Cuando el aviso superior muestre **Your turn**, elige **Preparing** para gestionar el equipo o **Climbing** para escalar. Puedes recorrer el tablero antes de elegir y consultar los recursos de cada participante en **Players**.
+Cuando el aviso superior muestre **Your turn**, elige **Preparing** para gestionar el equipo o **Climbing** para escalar. Puedes recorrer el tablero antes de elegir y consultar los recursos de cada participante en **Players**. Tu tarjeta está identificada con **You**.
 
 ### 3. Preparar cuerdas y mosquetones
 
@@ -121,15 +131,15 @@ En **Rope supply**, debajo del tablero, las cuerdas se agrupan por color y se or
 | Botón                  | Qué hace                                                                                                                                                                                                                                                                                      |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Take shortest** | Tomas la cuerda más corta disponible del color elegido. Los mosquetones que lleve se añaden a tu equipo.                                                                                                                                                                                     |
-| **Add carabiner** | Colocas uno de tus mosquetones en la cuerda más corta de ese color. Cada mosquetón que tenga permite saltar una posición. Usa el botón con la longitud y **Skip** para tomar la cuerda más larga indicada. Los mosquetones de las cuerdas que quedan en la reserva siguen en ellas. |
+| **Add carabiner** | Colocas uno de tus mosquetones en la cuerda más corta de ese color. Cada mosquetón que tenga permite saltar una posición. Usa el botón destacado con el nombre, la longitud y **Skip** para tomar la cuerda más larga indicada. Los mosquetones de las cuerdas que quedan en la reserva siguen en ellas. |
 | **Return rope**   | Devuelves la cuerda más corta de ese color de tu inventario. Si ya llevas tres, primero debes devolver una. En ese caso se resaltan los botones de los colores que llevas.                                                                                                                    |
 
-Por ejemplo, si las dos cuerdas rojas más cortas disponibles miden 28,65 y 38,65 m, con un único mosquetón en la primera aparece **Take 38.65 m · Skip 1**. Tomar cualquier cuerda termina el turno. También puedes pulsar **End turn** sin tomar ninguna.
+Por ejemplo, si las dos cuerdas rojas más cortas disponibles son Red Rope 1 y Red Rope 2 y miden 28,65 y 38,65 m, con un único mosquetón en la primera aparece **Take Red Rope 2 · 38.65 m · Skip 1**. Tomar cualquier cuerda termina el turno. También puedes pulsar **End turn** sin tomar ninguna.
 
 ### 4. Escalar
 
 1. Tu primer movimiento desde **START** es gratuito. Elige una presa libre a **15 m de altura o menos**.
-2. Para los movimientos posteriores, necesitas una cuerda del mismo color que la presa de destino. Pasa el cursor por una presa para consultar su color y la distancia desde tu posición. El juego usa automáticamente la cuerda más larga que lleves de ese color. Si alcanza la presa, te mueves y la cuerda vuelve a la reserva.
+2. Para los movimientos posteriores, necesitas una cuerda del mismo color que la presa de destino. Pasa el cursor por una presa para consultar su color y la distancia desde tu posición. Las presas alcanzables se resaltan en verde durante tu escalada. El juego usa automáticamente la cuerda más larga que lleves de ese color. Si alcanza la presa, te mueves y la cuerda vuelve a la reserva.
 3. Puedes encadenar **hasta tres movimientos válidos** por turno, incluida la salida gratuita. Consulta el contador **Climbs**. El turno acaba al tercer movimiento válido o al quedarte sin cuerdas tras un movimiento. Puedes pulsar **End turn** después de un movimiento válido si el turno sigue activo.
 
 | Si intentas escalar y…          | Qué ocurre                                                                                                                                                                                                                                      |

@@ -1,6 +1,6 @@
 import jwt_decode from "jwt-decode";
 import { ErrorBoundary } from "react-error-boundary";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import UserListAdmin from "./admin/users/UserListAdmin";
 import AppNavbar from "./AppNavbar";
@@ -34,6 +34,7 @@ function ErrorFallback({ error, resetErrorBoundary }) {
 }
 
 function App() {
+  const { pathname } = useLocation();
   const jwt = tokenService.getLocalAccessToken();
   let roles = []
   if (jwt) {
@@ -105,7 +106,7 @@ function App() {
   }
 
   return (
-    <div>
+    <div className={pathname === "/" ? "app-shell app-shell--home" : "app-shell"}>
       <ErrorBoundary FallbackComponent={ErrorFallback} >
         <AppNavbar />
         <Routes>
