@@ -2,6 +2,7 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.user;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
@@ -26,6 +27,7 @@ public class User extends BaseEntity {
 	@Column(unique = true)
 	String username;
 
+	@JsonIgnore
 	String password;
 
 	@Column()

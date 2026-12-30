@@ -86,7 +86,7 @@ class AuthControllerTests {
 		signupRequest.setUsername("username");
 		signupRequest.setPassword("password");
 		signupRequest.setNumber(999999999);
-		signupRequest.setAuthority("OWNER");
+		signupRequest.setEmail("username@example.test");
 
 		userDetails = new UserDetailsImpl(1, loginRequest.getUsername(), loginRequest.getPassword(),
 				List.of(new SimpleGrantedAuthority("OWNER")));

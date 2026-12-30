@@ -29,14 +29,12 @@ public class CurrentRestController {
         if(principal !=null){
             principalToken =(UsernamePasswordAuthenticationToken) principal;
             user = (UserDetailsImpl) principalToken.getPrincipal();
-            currentUserInfo = ">> currentUserInfo Id: "  +user.getId() 
-                      + "- Username: " + user.getUsername()
-                      + "- Password:" + user.getPassword();
+            currentUserInfo = ">> currentUserInfo Id: " + user.getId()
+                      + "- Username: " + user.getUsername();
         }
         else{
             currentUserInfo = ">> currentUserInfo: Principal Null ";
         }
-        System.out.println(currentUserInfo);
         return new ResponseEntity<MessageResponse>(new MessageResponse(currentUserInfo), HttpStatus.OK);
 
     }

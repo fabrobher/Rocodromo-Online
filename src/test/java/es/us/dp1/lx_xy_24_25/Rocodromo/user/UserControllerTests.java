@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -176,10 +177,15 @@ class UserControllerTests {
 		User aux = new User();
 		aux.setUsername("Prueba");
 		aux.setPassword("Prueba");
+		aux.setEmail("prueba@example.test");
 		aux.setAuthority(auth);
+		when(this.userService.saveUser(any(User.class))).thenReturn(aux);
 
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(aux))).andExpect(status().isCreated());
+				.content(objectMapper.writeValueAsString(Map.of("username", aux.getUsername(),
+						"password", aux.getPassword(), "email", aux.getEmail(), "authority", auth))))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.password").doesNotHaveJsonPath());
 	}
 
 	@Test
@@ -192,8 +198,10 @@ class UserControllerTests {
 		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(user);
 
 		mockMvc.perform(put(BASE_URL + "/{id}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.username").value("UPDATED")).andExpect(jsonPath("$.password").value("CHANGED"));
+				.content(objectMapper.writeValueAsString(Map.of("username", user.getUsername(),
+						"password", user.getPassword(), "authority", auth)))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.username").value("UPDATED"))
+				.andExpect(jsonPath("$.password").doesNotHaveJsonPath());
 	}
 
 	@Test

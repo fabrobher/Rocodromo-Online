@@ -74,7 +74,8 @@ class UserRestController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<?> create(@RequestBody @Valid User user) {
+	public ResponseEntity<?> create(@RequestBody @Valid AdminUserRequest request) {
+		User user = request.toUser();
 		if (user.getUsername() == null || user.getUsername().isBlank()) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Username is required");
 		}
@@ -84,24 +85,15 @@ class UserRestController {
 		if (user.getEmail() == null || !user.getEmail().contains("@")) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Valid email is required");
 		}
-		if (user.getAuthority() == null) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Authority is required");
-		}
-
-		try {
-			User savedUser = userService.saveUser(user);
-			return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body("An error occurred while creating the user: " + e.getMessage());
-		}
+		User savedUser = userService.saveUser(user);
+		return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
 	}
 
 	@PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid User user) {
+	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid AdminUserRequest request) {
 		RestPreconditions.checkNotNull(userService.findUser(id), "User", "ID", id);
-		return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
+		return new ResponseEntity<>(this.userService.updateUser(request.toUser(), id), HttpStatus.OK);
 	}
 
 	@DeleteMapping(value = "{userId}")

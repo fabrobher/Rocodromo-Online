@@ -75,18 +75,12 @@ public class AuthController {
 	
 	@PostMapping("/signup")
 	public ResponseEntity<MessageResponse> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
-		try {
-			if (userService.existsUser(signUpRequest.getUsername())) {
-				return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
-			}
-
-			authService.createUser(signUpRequest);
-			return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
-
-		} catch (Exception e) {
-			e.printStackTrace(); // Imprime el error en la consola del backend
-			return ResponseEntity.status(500).body(new MessageResponse("Error: " + e.getMessage()));
+		if (userService.existsUser(signUpRequest.getUsername())) {
+			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
 		}
+
+		authService.createUser(signUpRequest);
+		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
 
 }

@@ -18,6 +18,9 @@ public interface UserRepository extends  CrudRepository<User, Integer>{
 	
 	@Query("SELECT u FROM User u WHERE u.authority.authority = :auth")
 	Iterable<User> findAllByAuthority(String auth);
+
+	@Query("SELECT COUNT(u) FROM User u WHERE u.authority.id = :authorityId AND u.id <> :excludedUserId")
+	long countOtherUsersByAuthority(Integer authorityId, Integer excludedUserId);
 	
 	//@Query("DELETE FROM Player o WHERE o.user.id = :userId")
 	//@Modifying

@@ -22,13 +22,17 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.services.UserDetailsServiceImpl;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.AccessDeniedException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.MatchRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.validation.Valid;
 
 @Service
@@ -37,13 +41,21 @@ public class UserService {
 	private UserRepository userRepository;
 	private MatchRepository matchRepository;
 	private PlayerRepository playerRepository;
+	private final PasswordEncoder passwordEncoder;
+	private final AuthoritiesRepository authoritiesRepository;
+
+	@PersistenceContext
+	private EntityManager entityManager;
 
 
 	@Autowired
-	public UserService(UserRepository userRepository, MatchRepository matchRepository, PlayerRepository playerRepository) {
+	public UserService(UserRepository userRepository, MatchRepository matchRepository, PlayerRepository playerRepository,
+			PasswordEncoder passwordEncoder, AuthoritiesRepository authoritiesRepository) {
 		this.userRepository = userRepository;
 		this.matchRepository = matchRepository;
 		this.playerRepository = playerRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.authoritiesRepository = authoritiesRepository;
 	}
 
 	@Autowired
@@ -51,6 +63,7 @@ public class UserService {
 
 	@Transactional
 	public User saveUser(User user) throws DataAccessException {
+		user.setPassword(passwordEncoder.encode(user.getPassword()));
 		userRepository.save(user);
 		return user;
 	}
@@ -91,8 +104,15 @@ public class UserService {
 
 	@Transactional
     public User updateUser(@Valid User incoming, Integer idToUpdate) {
+        Authorities adminRole = lockAdminRole();
         User toUpdate = userRepository.findById(idToUpdate)
             .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        entityManager.refresh(toUpdate);
+
+        Authorities newAuthority = incoming.getAuthority();
+        if (newAuthority != null && !adminRole.getId().equals(newAuthority.getId())) {
+            requireAnotherAdmin(adminRole, idToUpdate);
+        }
 
         String oldUsername = toUpdate.getUsername();
 
@@ -111,6 +131,9 @@ public class UserService {
         if (incoming.getNumber() != null) toUpdate.setNumber(incoming.getNumber());
         if (incoming.getAuthority() != null) {
             toUpdate.setAuthority(incoming.getAuthority());
+        }
+        if (incoming.getPassword() != null && !incoming.getPassword().isBlank()) {
+            toUpdate.setPassword(passwordEncoder.encode(incoming.getPassword()));
         }
 
         // no reasignar colecciones tipo players (si se necesita, actualizar manualmente)
@@ -134,6 +157,9 @@ public class UserService {
 
 	@Transactional
     public void deleteUser(Integer id) {
+        Authorities adminRole = lockAdminRole();
+        requireAnotherAdmin(adminRole, id);
+
         // carga la entidad gestionada (lanza si no existe)
         User toDelete = findUser(id);
 
@@ -161,6 +187,18 @@ public class UserService {
 
         // 4) eliminar usuario
         userRepository.delete(toDelete);
+    }
+
+    private Authorities lockAdminRole() {
+        // Serialize account edits and deletions so concurrent requests cannot remove both remaining administrators.
+        return authoritiesRepository.findByNameForUpdate("ADMIN")
+                .orElseThrow(() -> new ResourceNotFoundException("Authority", "Name", "ADMIN"));
+    }
+
+    private void requireAnotherAdmin(Authorities adminRole, Integer userId) {
+        if (userRepository.countOtherUsersByAuthority(adminRole.getId(), userId) == 0) {
+            throw new AccessDeniedException("At least one administrator must remain in the game.");
+        }
     }
 	
 

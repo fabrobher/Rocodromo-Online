@@ -1,71 +1,40 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.Collection;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.us.dp1.lx_xy_24_25.Rocodromo.auth.AuthService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.auth.payload.request.SignupRequest;
-import es.us.dp1.lx_xy_24_25.Rocodromo.user.AuthoritiesService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 
 @SpringBootTest
-public class AuthServiceTests {
+class AuthServiceTests {
 
-	@Autowired
-	protected AuthService authService;
-	@Autowired
-	protected UserService userService;	
-	@Autowired
-	protected AuthoritiesService authoritiesService;
+    @Autowired
+    private AuthService authService;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
-	@Test
-	@Transactional
-	public void shouldCreateAdminUser() {
-		SignupRequest request = createRequest("ADMIN", "admin2");
-		int userFirstCount = ((Collection<User>) this.userService.findAll()).size();
-		this.authService.createUser(request);
-		int userLastCount = ((Collection<User>) this.userService.findAll()).size();
-		assertEquals(userFirstCount + 1, userLastCount);
-	}
-	
-	
-	
-	@Test
-	@Transactional
-	public void shouldCreatePlayerUser() {
-		SignupRequest request = createRequest("PLAYER", "playertest");
-		int userFirstCount = ((Collection<User>) this.userService.findAll()).size();
-		//int playerFirstCount = ((Collection<Player>) this.playerService.findAll()).size();
-		this.authService.createUser(request);
-		int userLastCount = ((Collection<User>) this.userService.findAll()).size();
-		//int playerLastCount = ((Collection<Player>) this.playerService.findAll()).size();
-		assertEquals(userFirstCount + 1, userLastCount);
-		//assertEquals(playFirstCount + 1, playerLastCount);
-	}
+    @Test
+    @Transactional
+    void shouldCreatePlayerWithEncodedPassword() {
+        SignupRequest request = new SignupRequest();
+        request.setUsername("playertest");
+        request.setPassword("test-password");
+        request.setEmail("playertest@example.test");
 
-	private SignupRequest createRequest(String auth, String username) {
-		SignupRequest request = new SignupRequest();
-		request.setAuthority(auth);
-		request.setPassword("prueba");
-		request.setNumber(123123623);
-		request.setUsername(username);
+        authService.createUser(request);
 
-		if(auth == "PLAYER") {
-			User playerUser = new User();
-			playerUser.setUsername("clinicOwnerTest");
-			playerUser.setPassword("clinicOwnerTest");
-			playerUser.setAuthority(authoritiesService.findByAuthority("PLAYER"));
-			userService.saveUser(playerUser);			
-		}
-
-		return request;
-	}
-
+        User user = userService.findUser(request.getUsername());
+        assertEquals("PLAYER", user.getAuthority().getAuthority());
+        assertTrue(passwordEncoder.matches(request.getPassword(), user.getPassword()));
+    }
 }

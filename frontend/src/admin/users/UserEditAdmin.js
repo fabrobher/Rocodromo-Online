@@ -16,7 +16,7 @@ export default function UserEditAdmin() {
     username: "",
     password: "",
     email: "",
-    phone: "",
+    number: "",
     authority: null,
   };
   const id = getIdFromUrl(2);
@@ -92,6 +92,11 @@ export default function UserEditAdmin() {
 
       // ✅ éxito → limpiar mensaje y redirigir
       setMessage(null);
+      if (data?.id != null && data.id === tokenService.getUser()?.id && data.authority?.authority !== "ADMIN") {
+        tokenService.removeUser();
+        window.location.href = "/login";
+        return;
+      }
       window.location.href = "/users";
     } catch (err) {
       setMessage("Unexpected error: " + err.message);
@@ -158,18 +163,20 @@ export default function UserEditAdmin() {
           </div>
 
           <div className="custom-form-input">
-            <Label for="password" className="custom-form-input-label-required">
-              Password
+            <Label for="password" className={id === "new" ? "custom-form-input-label-required" : "custom-form-input-label"}>
+              {id === "new" ? "Password" : "New password"}
             </Label>
             <Input
               type="password"
-              required
+              required={id === "new"}
               name="password"
               id="password"
               value={user.password || ""}
+              autoComplete="new-password"
               onChange={handleChange}
               className="custom-input"
             />
+            {id !== "new" && <small>Leave blank to keep the current password.</small>}
           </div>
 
           <Label for="authority" className="custom-form-input-label-required">

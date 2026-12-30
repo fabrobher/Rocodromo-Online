@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -16,6 +17,13 @@ import org.springframework.web.context.request.WebRequest;
 
 @RestControllerAdvice
 public class ExceptionHandlerController {
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<ErrorMessage> handleDataConflict(DataIntegrityViolationException ex, WebRequest request) {
+		ErrorMessage message = new ErrorMessage(HttpStatus.CONFLICT.value(), new Date(),
+				"The change conflicts with existing data. Check for duplicate values.", request.getDescription(false));
+		return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+	}
 
 	@ExceptionHandler(Exception.class)
 	@ResponseStatus(value = HttpStatus.INTERNAL_SERVER_ERROR)
