@@ -27,7 +27,6 @@ Un jugador situado en una presa del tercer nivel puede plantarse durante su turn
 ### Criterio de victoria
 El servicio compara el nivel de la presa final y, dentro de ese nivel, su coordenada vertical. Todos los jugadores que igualan el mejor nivel y la mejor altura aparecen como ganadores en la pantalla de resultados.
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
 
 ## Diagrama(s) UML:
 
