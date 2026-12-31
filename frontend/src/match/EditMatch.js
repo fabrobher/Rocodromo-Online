@@ -130,7 +130,11 @@ export default function MatchEdit() {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formMatch),
+        body: JSON.stringify({
+          name: formMatch.name,
+          code: formMatch.code,
+          isPublic: formMatch.isPublic,
+        }),
       });
 
       const text = await res.text().catch(() => "");

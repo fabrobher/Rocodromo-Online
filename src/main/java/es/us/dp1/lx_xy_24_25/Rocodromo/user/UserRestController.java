@@ -35,6 +35,14 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.auth.payload.response.MessageResponse;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.AccessDeniedException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.jwt.AuthEntryPointJwt.UnauthorizedResponse;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ErrorMessage;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 
 @RestController
@@ -51,8 +59,12 @@ class UserRestController {
 		this.authService = authService;
 	}
 
+	@Operation(summary = "List users", description = "Administrator only. Returns users, optionally filtered by role.", tags = "Users")
+	@ApiResponse(responseCode = "200", description = "Users found", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = User.class))))
+	@ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+	@ApiResponse(responseCode = "403", description = "Administrator role required", content = @Content)
 	@GetMapping
-	public ResponseEntity<List<User>> findAll(@RequestParam(required = false) String auth) {
+	public ResponseEntity<List<User>> findAll(@Parameter(description = "Optional role filter", schema = @Schema(allowableValues = {"PLAYER", "ADMIN"})) @RequestParam(required = false) String auth) {
 		List<User> res;
 		if (auth != null) {
 			res = (List<User>) userService.findAllByAuthority(auth);
@@ -61,17 +73,33 @@ class UserRestController {
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
+	@Operation(summary = "List available roles", description = "Administrator only. Returns the roles available when creating or editing users.", tags = "Users")
+	@ApiResponse(responseCode = "200", description = "Available roles", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = Authorities.class))))
+	@ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+	@ApiResponse(responseCode = "403", description = "Administrator role required", content = @Content)
 	@GetMapping("authorities")
 	public ResponseEntity<List<Authorities>> findAllAuths() {
 		List<Authorities> res = (List<Authorities>) authService.findAll();
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
+	@Operation(summary = "Get user by ID", description = "Administrator only. Returns the requested account.", tags = "Users")
+	@ApiResponse(responseCode = "200", description = "Account found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = User.class)))
+	@ApiResponse(responseCode = "400", description = "Invalid user ID", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+	@ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+	@ApiResponse(responseCode = "403", description = "Administrator role required", content = @Content)
+	@ApiResponse(responseCode = "404", description = "User not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
 	@GetMapping(value = "{id}")
 	public ResponseEntity<User> findById(@PathVariable("id") Integer id) {
 		return new ResponseEntity<>(userService.findUser(id), HttpStatus.OK);
 	}
 
+	@Operation(summary = "Create a user", description = "Administrator only. Creates a player or another administrator with a BCrypt-encoded password.", tags = "Users")
+	@ApiResponse(responseCode = "201", description = "Account created", content = @Content(mediaType = "application/json", schema = @Schema(implementation = User.class)))
+	@ApiResponse(responseCode = "400", description = "Invalid fields", content = {@Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)), @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class))})
+	@ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+	@ApiResponse(responseCode = "403", description = "Administrator role required", content = @Content)
+	@ApiResponse(responseCode = "409", description = "Conflict with an existing account", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<?> create(@RequestBody @Valid AdminUserRequest request) {
@@ -89,6 +117,13 @@ class UserRestController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
 	}
 
+	@Operation(summary = "Update a user", description = "Administrator only. Changes account details, roles and optionally passwords. A blank password preserves the current password.", tags = "Users")
+	@ApiResponse(responseCode = "200", description = "Account updated", content = @Content(mediaType = "application/json", schema = @Schema(implementation = User.class)))
+	@ApiResponse(responseCode = "400", description = "Invalid fields", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+	@ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+	@ApiResponse(responseCode = "403", description = "Administrator role required or last administrator must be retained", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+	@ApiResponse(responseCode = "404", description = "User not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+	@ApiResponse(responseCode = "409", description = "Conflict with an existing account", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
 	@PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid AdminUserRequest request) {
@@ -96,6 +131,13 @@ class UserRestController {
 		return new ResponseEntity<>(this.userService.updateUser(request.toUser(), id), HttpStatus.OK);
 	}
 
+	@Operation(summary = "Delete a user", description = "Administrator only. Deletes another account while ensuring at least one administrator remains.", tags = "Users")
+	@ApiResponse(responseCode = "200", description = "Account deleted", content = @Content(mediaType = "application/json", schema = @Schema(implementation = MessageResponse.class)))
+	@ApiResponse(responseCode = "400", description = "Invalid user ID", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+	@ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+	@ApiResponse(responseCode = "403", description = "Deletion not permitted", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+	@ApiResponse(responseCode = "404", description = "User not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+	@ApiResponse(responseCode = "409", description = "Conflict with related records", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
 	@DeleteMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<MessageResponse> delete(@PathVariable("userId") int id) {

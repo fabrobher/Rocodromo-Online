@@ -6,15 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -41,12 +37,6 @@ class UserServiceTests {
 
 	@Autowired
 	private PasswordEncoder passwordEncoder;
-
-	@Value("${ROCODROMO_ADMIN_PASSWORD:}")
-	private String configuredAdminPassword;
-
-	@Value("${rocodromo.admin.credentials-file:target/rocodromo-admin-password.txt}")
-	private String credentialsFile;
 
 
 	@Test
@@ -114,12 +104,10 @@ class UserServiceTests {
 	}
 
 	@Test
-	void shouldCreateAnAdministratorWithAUsablePassword() throws IOException {
-		User admin = userService.findAllByAuthority("ADMIN").iterator().next();
-		String password = configuredAdminPassword.isBlank()
-				? Files.readString(Path.of(credentialsFile)).trim()
-				: configuredAdminPassword;
-		assertTrue(passwordEncoder.matches(password, admin.getPassword()));
+	void shouldProvideTheDemoAdministratorWithAUsablePassword() {
+		User admin = userService.findUser("admin1");
+		assertTrue(admin.hasAuthority("ADMIN"));
+		assertTrue(passwordEncoder.matches("4dm1n", admin.getPassword()));
 	}
 
 	@Test

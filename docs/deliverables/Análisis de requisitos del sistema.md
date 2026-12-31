@@ -220,6 +220,8 @@ Como jugador, quiero conectarme desde otro ordenador de la misma red para partic
 
 - Las contraseñas de las cuentas creadas mediante la aplicación se almacenan mediante BCrypt y se excluyen de las respuestas de la API.
 - La autenticación utiliza JWT firmados. El servidor comprueba la identidad del usuario y restringe las operaciones de perfil y administración.
+- Las modificaciones de partidas requieren autenticación. Solo el creador o un administrador puede editar o eliminar una partida. La inicialización y el inicio requieren que el usuario sea participante, y las acciones de juego respetan el turno y las reglas de cada operación.
+- La API dispone de documentación interactiva Swagger UI y de una especificación OpenAPI exportable en JSON y YAML.
 - El servidor conserva al menos una cuenta de administrador, incluso cuando se cambia un rol o se elimina una cuenta.
 - El entorno de desarrollo usa una base H2 en memoria. Las cuentas y partidas creadas durante una sesión se pierden al reiniciar el backend.
 - La ejecución en red local forma parte de la versión actual. El despliegue público queda como ampliación futura.

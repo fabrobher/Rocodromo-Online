@@ -170,6 +170,7 @@ Para ejecutar las pruebas del backend, usa `bash mvnw test` desde la raíz (`.\m
 
 ## Documentación
 
+- **API REST.** [Swagger UI (Java)](http://localhost:8080/swagger-ui/index.html) · [Swagger UI (React)](http://localhost:3000/docs) · [OpenAPI JSON](http://localhost:8080/v3/api-docs) · [OpenAPI YAML](http://localhost:8080/v3/api-docs.yaml). Para probar operaciones protegidas, inicia sesión con `POST /api/v1/auth/signin` y pega el token en **Authorize**.
 - [Análisis de requisitos](<docs/deliverables/An%C3%A1lisis%20de%20requisitos%20del%20sistema.md>)
 - [Diseño del sistema](<docs/deliverables/Dise%C3%B1o%20del%20Sistema.md>)
 - [Plan de pruebas](<docs/deliverables/Plan%20de%20Pruebas.md>)

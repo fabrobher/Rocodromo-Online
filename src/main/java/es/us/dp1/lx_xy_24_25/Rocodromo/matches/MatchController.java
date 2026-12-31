@@ -2,10 +2,7 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.matches;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -28,6 +25,10 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
+import es.us.dp1.lx_xy_24_25.Rocodromo.auth.payload.response.MessageResponse;
+import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.jwt.AuthEntryPointJwt.UnauthorizedResponse;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.AccessDeniedException;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ErrorMessage;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.TooManyPlayersInMatchException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
@@ -44,6 +45,13 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.util.RestPreconditions;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 
@@ -78,11 +86,17 @@ public class MatchController {
     }
 
     // GETS--------------------------------------------------------------------------------
+    @Operation(summary = "List matches", description = "Returns all available matches and their current status.", tags = "Matches")
+    @ApiResponse(responseCode = "200", description = "Match list", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = Match.class))))
     @GetMapping
     public List<Match> getAllMatches() {
         return matchService.getAllMatches();
     }
 
+    @Operation(summary = "Get match by ID", description = "Returns a match identified by its database ID.", tags = "Matches")
+    @ApiResponse(responseCode = "200", description = "Match found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Match.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid match ID", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @GetMapping("/{id}")
     public Match getMatch(@PathVariable("id") Integer matchdId ) {
         Optional<Match> match=matchService.getMatchById2(matchdId);
@@ -92,6 +106,9 @@ public class MatchController {
     }
 
 
+    @Operation(summary = "Get match by code", description = "Returns the match, players and current turn using its join code.", tags = "Matches")
+    @ApiResponse(responseCode = "200", description = "Match found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Match.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content)
     @GetMapping("/code/{code}")
     public ResponseEntity<Match> getMatchByCode(@PathVariable("code") String code) {
         Match match = matchService.getMatchByCode(code);
@@ -104,6 +121,9 @@ public class MatchController {
     }
 
     // Obtener el Gameboard con Holds (DTO completo para el frontend)
+    @Operation(summary = "Get the climbing board", description = "Returns the sections, holds, occupancy and rope data used to display the board.", tags = "Matches")
+    @ApiResponse(responseCode = "200", description = "Gameboard data", content = @Content(mediaType = "application/json", schema = @Schema(implementation = GameboardDTO.class)))
+    @ApiResponse(responseCode = "404", description = "Board or match not found", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
     @GetMapping("/code/{code}/gameboard")
     public ResponseEntity<?> getGameboardByMatchCode(@PathVariable String code) {
         try {
@@ -117,6 +137,9 @@ public class MatchController {
 
 
 
+    @Operation(summary = "Get the rope supply", description = "Returns the available ropes of the match.", tags = "Matches")
+    @ApiResponse(responseCode = "200", description = "Available ropes", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = Rope.class))))
+    @ApiResponse(responseCode = "404", description = "Board or match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @GetMapping("/code/{code}/ropes")
     public ResponseEntity<List<Rope>> getRopesByMatchCode(@PathVariable("code") String code) {
         Gameboard gameboard = matchService.getGameboardByMatchCode(code);
@@ -131,8 +154,19 @@ public class MatchController {
     // DELETE -----------------------------------------------------------------------------
 
     // DELETE by numeric id
+    @Operation(summary = "Delete match by ID", description = "Deletes the match. Only its creator or an administrator can perform this operation.", tags = "Matches", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "204", description = "Match deleted", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Invalid match ID", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "403", description = "Caller is not the creator or an administrator", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = {@Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)), @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class))})
+    @ApiResponse(responseCode = "409", description = "Match still has associated players", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
+    @ApiResponse(responseCode = "500", description = "Unexpected deletion error", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteMatchById(@PathVariable("id") Integer id) {
+        Match match = matchService.getMatchById2(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Match not found with id " + id));
+        requireMatchManager(match);
         try {
             matchService.deleteMatch(id);
             return ResponseEntity.noContent().build();
@@ -156,12 +190,20 @@ public class MatchController {
 
 
     // DELETE by code (string)
+    @Operation(summary = "Delete match by code", description = "Deletes a match by its join code. Only its creator or an administrator can perform this operation.", tags = "Matches", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "204", description = "Match deleted", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "403", description = "Caller is not the creator or an administrator", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
+    @ApiResponse(responseCode = "409", description = "Match still has associated players", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
+    @ApiResponse(responseCode = "500", description = "Unexpected deletion error", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
     @DeleteMapping("/code/{code}")
     public ResponseEntity<?> deleteMatchByCode(@PathVariable("code") String code) {
         Match match = matchService.getMatchByCode(code);
         if (match == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Match not found");
         }
+        requireMatchManager(match);
 
         try {
             matchService.deleteMatch(match.getId()); // ✅ pasa el ID en lugar del objeto
@@ -178,15 +220,20 @@ public class MatchController {
 
 
     // POST--------------------------------------------------------------------------------
+    @Operation(summary = "Create a match", description = "Creates a public or private match and adds the authenticated user as its creator and first player.", tags = "Matches", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "201", description = "Match created", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Match.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid match data", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "409", description = "Conflict with existing data", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Match> createMatch(@RequestBody @Valid Match match) {
+    public ResponseEntity<Match> createMatch(@RequestBody @Valid CreateMatchRequest request) {
         
         User user=userService.findCurrentUser();
         if(user==null)
             throw new BadCredentialsException("We could not find the current user");
         
-        match= matchService.initializeMatch(user, match.getName(), match.getCode(), match.getIsPublic());
+        Match match = matchService.initializeMatch(user, request.name(), request.code(), request.isPublic());
 
         return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
@@ -196,43 +243,31 @@ public class MatchController {
 
     // EDITAR MATCH
 
+    @Operation(summary = "Edit a match", description = "Updates the name, code or visibility. Only its creator or an administrator can edit these settings. The numeric ID identifies the match.", tags = "Matches", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Match updated", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Match.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid match data", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "403", description = "Caller is not the creator or an administrator", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content)
+    @ApiResponse(responseCode = "409", description = "Conflict with existing data", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/code/{id}/edit")
-    public ResponseEntity<Match> editMatch(@PathVariable Integer id, @RequestBody @Valid Match incoming) {
+    public ResponseEntity<Match> editMatch(@PathVariable Integer id, @RequestBody @Valid EditMatchRequest incoming) {
         Optional<Match> opt = matchService.getMatchById2(id);
         if (!opt.isPresent()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
         Match matchToBeUpdated = opt.get();
+        requireMatchManager(matchToBeUpdated);
 
-        // Update only the fields that make sense for your domain and exist on the entity.
-        // Use null checks to avoid unintentionally overwriting fields with null.
-        if (incoming.getName() != null) {
-            matchToBeUpdated.setName(incoming.getName());
+        if (incoming.name() != null) {
+            matchToBeUpdated.setName(incoming.name());
         }
-        if (incoming.getCode() != null) {
-            matchToBeUpdated.setCode(incoming.getCode());
+        if (incoming.code() != null) {
+            matchToBeUpdated.setCode(incoming.code());
         }
-        if (incoming.getIsPublic() != null) {
-            matchToBeUpdated.setIsPublic(incoming.getIsPublic());
-        }
-        if (incoming.getStartDate() != null) {
-            matchToBeUpdated.setStartDate(incoming.getStartDate());
-        }
-        if (incoming.getEndDate() != null) {
-            matchToBeUpdated.setEndDate(incoming.getEndDate());
-        }
-        if (incoming.getStatusGame() != null) {
-            matchToBeUpdated.setStatusGame(incoming.getStatusGame());
-        }
-        if (incoming.getTurnsToEnd() != null) {
-            matchToBeUpdated.setTurnsToEnd(incoming.getTurnsToEnd());
-        }
-        if (incoming.getWinners() != null) {
-            matchToBeUpdated.setWinners(incoming.getWinners());
-        }
-        if (incoming.getCreator() != null) {
-            matchToBeUpdated.setCreator(incoming.getCreator());
+        if (incoming.isPublic() != null) {
+            matchToBeUpdated.setIsPublic(incoming.isPublic());
         }
 
         Match updatedMatch = matchService.saveMatch(matchToBeUpdated);
@@ -240,6 +275,11 @@ public class MatchController {
     }
 
 
+    @Operation(summary = "Start a match", description = "Sets the match status to IN_PROGRESS. Called from the lobby by a participant after the players are ready.", tags = "Lobby", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Match status updated", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "403", description = "Caller is not a participant", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/start/{code}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<String> startMatch(@PathVariable("code") String code) {
@@ -249,6 +289,7 @@ public class MatchController {
         if (match == null) {
             throw new ResourceNotFoundException("Match not found with code: " + code);
         }
+        requireMatchParticipant(match);
 
         // Cambiar el estado del match a In Progress
         match.setStatusGame(StatusGame.IN_PROGRESS);
@@ -259,9 +300,15 @@ public class MatchController {
     }
     
     // Añadir jugador a la partida
+    @Operation(summary = "Join a match", description = "Adds the authenticated user to the match, with a maximum of four players.", tags = "Lobby", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Player added", content = @Content(mediaType = "application/json", schema = @Schema(implementation = JoinMatchResponse.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "403", description = "Match is full", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "404", description = "Match or user not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "409", description = "User is already in the match", content = @Content(mediaType = "application/json", schema = @Schema(implementation = MessageResponse.class)))
     @PutMapping("/{code}/addPlayer")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Map<String, Object>> addPlayerToMatch(@PathVariable("code") String code) {
+    public ResponseEntity<?> addPlayerToMatch(@PathVariable("code") String code) {
         Match match = matchService.getMatchByCode(code);
         if (match == null) {
             throw new ResourceNotFoundException("Match not found");
@@ -277,7 +324,7 @@ public class MatchController {
             .anyMatch(p -> p.getUser() != null && p.getUser().getId().equals(user.getId()));
         if (alreadyJoined) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Collections.singletonMap("message", "User is already part of this match"));
+                    .body(new MessageResponse("User is already part of this match"));
         }
 
         if (match.getPlayers().size() >= 4) {
@@ -326,31 +373,63 @@ public class MatchController {
         matchService.saveMatch(match);
 
         // Preparar respuesta
-        Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("message", "Player added to match successfully");
-        response.put("usernames", match.getPlayers().stream()
+        List<String> usernames = match.getPlayers().stream()
                 .map(Player::getUsername)
-                .collect(Collectors.toList()));
-        response.put("players", match.getPlayers());
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(new JoinMatchResponse(true, "Player added to match successfully",
+                usernames, match.getPlayers()));
+    }
 
-        return ResponseEntity.ok(response);
+    public record JoinMatchResponse(boolean success, String message, List<String> usernames, List<Player> players) {
     }
 
 
 
     // Inicializar el turno actual
+    @Operation(summary = "Initialize the first turn", description = "Assigns the first turn to the match creator. Only a participant can initialize it.", tags = "Lobby", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "First turn initialized", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Match.class)))
+    @ApiResponse(responseCode = "400", description = "The first turn cannot be initialized", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "403", description = "Caller is not a participant", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/{code}/initializeTurn")
-    public ResponseEntity<Match> initializeFirstTurn(@PathVariable("code") String code) {
+    public ResponseEntity<?> initializeFirstTurn(@PathVariable("code") String code) {
         Match match = matchService.getMatchByCode(code);
         RestPreconditions.checkNotNull(match, "Match", "code", code);
+        requireMatchParticipant(match);
 
-        Match updatedMatch = matchService.initializeFirstTurn(match);
-        return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
+        try {
+            Match updatedMatch = matchService.initializeFirstTurn(match);
+            return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
 
+    private void requireMatchManager(Match match) {
+        User user = userService.findCurrentUser();
+        boolean isCreator = match.getCreator() != null && user.getId().equals(match.getCreator().getId());
+        if (!isCreator && (user.getAuthority() == null || !user.hasAuthority("ADMIN"))) {
+            throw new AccessDeniedException("Only the match creator or an administrator can edit or delete this match.");
+        }
+    }
+
+    private void requireMatchParticipant(Match match) {
+        User user = userService.findCurrentUser();
+        boolean participant = match.getPlayers() != null && match.getPlayers().stream()
+                .anyMatch(player -> player.getUser() != null && user.getId().equals(player.getUser().getId()));
+        if (!participant) {
+            throw new AccessDeniedException("Only a participant can initialize or start this match.");
+        }
+    }
+
     // Cambio de turno
+    @Operation(summary = "End the current turn", description = "Passes the turn to the next player. Available while preparing or after a valid climb during the current turn.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Match after the turn change", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Match.class)))
+    @ApiResponse(responseCode = "400", description = "The player cannot end the turn", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/{code}/changeTurn")
     public ResponseEntity<?> changeTurn(@PathVariable("code") String code) {
         try {
@@ -361,8 +440,15 @@ public class MatchController {
     }
 
     // Cambio de estado jugador
+    @Operation(summary = "Choose a turn action", description = "Selects PREPARING or CLIMBING for the current player before performing an action.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Current player updated", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Player.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid state or action not permitted", content = {@Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)), @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class))})
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/{code}/setState/{state}")
-    public ResponseEntity<?> setPlayerStateInMatch(@PathVariable("code") String matchCode, @PathVariable("state") PlayerActions state) {
+    public ResponseEntity<?> setPlayerStateInMatch(@PathVariable("code") String matchCode,
+            @Parameter(description = "Action for the active turn", schema = @Schema(allowableValues = {"PREPARING", "CLIMBING"}))
+            @PathVariable("state") PlayerActions state) {
         try {
             Player updatedPlayer = matchService.setPlayerStateInMatch(matchCode, state);
             return ResponseEntity.ok(updatedPlayer);
@@ -373,8 +459,14 @@ public class MatchController {
 
 
     // Asignar cuerda mas corta al jugador actual
+    @Operation(summary = "Take the shortest rope", description = "Takes the shortest available rope of the selected colour, collects its carabiners and ends the preparing turn.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Rope taken", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Rope.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid colour or rope cannot be taken", content = {@Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)), @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class))})
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
     @PutMapping("/{code}/assignRope/{color}")
-    public ResponseEntity<?> assignShortestRopeToCurrentPlayer(@PathVariable("code") String code, @PathVariable("color") String color) {
+    public ResponseEntity<?> assignShortestRopeToCurrentPlayer(@PathVariable("code") String code,
+            @Parameter(description = "Rope colour", schema = @Schema(allowableValues = {"RED", "BLUE", "GREEN", "PURPLE", "ORANGE"}))
+            @PathVariable("color") String color) {
         try {
             Rope rope = matchService.assignShortestRopeToCurrentPlayer(code, Color.valueOf(color.toUpperCase()));
             return ResponseEntity.ok(rope);
@@ -385,9 +477,14 @@ public class MatchController {
         }
     }
 
+    @Operation(summary = "Take a longer rope", description = "Takes the longer rope made available by the carabiners on the shortest rope of that colour and ends the turn.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Longer rope taken", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Rope.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid colour or longer rope unavailable", content = {@Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)), @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class))})
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
     @PutMapping("/{code}/assignNextRope/{color}")
     public ResponseEntity<?> assignNextShortestRope(
             @PathVariable("code") String code,
+            @Parameter(description = "Rope colour", schema = @Schema(allowableValues = {"RED", "BLUE", "GREEN", "PURPLE", "ORANGE"}))
             @PathVariable("color") String color) {
         try {
             Rope rope = matchService.assignLongerRopeBasedOnCarabiners(
@@ -401,8 +498,14 @@ public class MatchController {
     }
 
     // Añadir un mosquetón a la cuerda más corta
+    @Operation(summary = "Add a carabiner", description = "Adds a carabiner to the shortest rope of the selected colour during preparation, within the supply limit.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Updated rope", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Rope.class)))
+    @ApiResponse(responseCode = "400", description = "No carabiners left, invalid colour or limit reached", content = {@Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)), @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class))})
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
     @PutMapping("/{code}/addCarabiner/{color}")
-    public ResponseEntity<?> addCarabinerToShortestRope(@PathVariable("code") String code,@PathVariable("color") String color) {
+    public ResponseEntity<?> addCarabinerToShortestRope(@PathVariable("code") String code,
+            @Parameter(description = "Rope colour", schema = @Schema(allowableValues = {"RED", "BLUE", "GREEN", "PURPLE", "ORANGE"}))
+            @PathVariable("color") String color) {
         try {
             Rope updatedRope = matchService.addCarabinerToShortestRope(code, Color.valueOf(color.toUpperCase()));
             return ResponseEntity.ok(updatedRope);
@@ -412,8 +515,14 @@ public class MatchController {
     }
 
     // Eliminar la cuerda más corta del inventario del jugador actual
+    @Operation(summary = "Return a rope", description = "Returns the shortest rope of the selected colour from the current player's inventory to the common supply.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Rope returned", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Rope.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid colour or rope cannot be returned", content = {@Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)), @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class))})
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
     @PutMapping("/{code}/deleteRope/{color}")
-    public ResponseEntity<?> deleteShortestRopeFromCurrentPlayer(@PathVariable("code") String code, @PathVariable("color") String color) {
+    public ResponseEntity<?> deleteShortestRopeFromCurrentPlayer(@PathVariable("code") String code,
+            @Parameter(description = "Rope colour", schema = @Schema(allowableValues = {"RED", "BLUE", "GREEN", "PURPLE", "ORANGE"}))
+            @PathVariable("color") String color) {
         try {
             // Convertimos el string a enum (asegurando mayúsculas)
             Color enumColor = Color.valueOf(color.toUpperCase());
@@ -433,6 +542,11 @@ public class MatchController {
     }
 
     // Movimiento del jugador a un hold específico
+    @Operation(summary = "Move the climber", description = "Moves the authenticated current player to a hold if the colour, rope length and occupancy allow it. Invalid moves can affect the player or turn.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Player after a successful climb", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Player.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid move or fall", content = {@Content(mediaType = "text/plain", schema = @Schema(implementation = String.class)), @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class))})
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/{code}/move")
     public ResponseEntity<?> movePlayer(@PathVariable("code") String code, @RequestBody PlayerMovedDTO dto) {
         try {
@@ -445,6 +559,12 @@ public class MatchController {
 
 
     // Accion para que se plante el jugador y terminar la partida
+    @Operation(summary = "Declare the final round", description = "Plants the current player at a third-level hold and starts the final round with equal turn counts.", tags = "Gameplay", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "Updated match", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Match.class)))
+    @ApiResponse(responseCode = "400", description = "Cannot stick at this time", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ActionError.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Match not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ActionError.class)))
+    @ApiResponse(responseCode = "500", description = "Unexpected stick error", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ActionError.class)))
     @PutMapping("/{matchCode}/stick")
     public ResponseEntity<?> stick(@PathVariable String matchCode) {
         try {
@@ -454,16 +574,19 @@ public class MatchController {
         } catch (IllegalStateException e) {
             // Errores esperables (turno incorrecto, ya plantado, etc.)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", e.getMessage()));
+                    .body(new ActionError(e.getMessage()));
 
         } catch (ResourceNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ActionError(e.getMessage()));
         } catch (Exception e) {
             // Errores inesperados del servidor
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Internal server error while processing stick action."));
+                    .body(new ActionError("Internal server error while processing stick action."));
         }
+    }
+
+    public record ActionError(String error) {
     }
 
 

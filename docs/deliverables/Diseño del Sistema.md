@@ -247,17 +247,30 @@ La propuesta inicial organiza la pantalla de partida en una barra superior y tre
 
 ## Documentación de las APIs
 
-La API REST se documenta mediante OpenAPI y Swagger UI. La documentación interactiva está disponible en [Swagger UI](http://localhost:8080/swagger-ui/index.html) mientras Java está en ejecución.
+La API REST se documenta mediante OpenAPI 3 y Swagger UI. La documentación interactiva está disponible en el [backend Java](http://localhost:8080/swagger-ui/index.html) y en [la aplicación React](http://localhost:3000/docs). La especificación se puede consultar o exportar en [JSON](http://localhost:8080/v3/api-docs) y [YAML](http://localhost:8080/v3/api-docs.yaml), con el backend en ejecución.
+
+`OpenApiConfiguration` declara el título, la versión, la licencia MIT, los datos del proyecto, las categorías y el esquema de seguridad `bearerAuth`. Cada operación tiene un resumen y una descripción mediante `@Operation`, sus códigos de respuesta y esquemas mediante `@ApiResponse`, y el requisito JWT cuando corresponde.
+
+Para probar una operación autenticada, ejecuta `POST /api/v1/auth/signin` con una cuenta de prueba, copia el campo `token` de la respuesta y utiliza **Authorize** en Swagger UI. Las peticiones se realizan desde el origen actual de la documentación, incluido el acceso mediante el proxy de React.
 
 | Operaciones de usuarios | Controlador | Acceso |
 |---|---|---|
-| `POST /api/v1/auth/signup`, `POST /api/v1/auth/signin` | `AuthController` | Público. El registro crea jugadores y el inicio de sesión entrega un JWT. |
+| `POST /api/v1/auth/signup`, `POST /api/v1/auth/signin`, `GET /api/v1/auth/validate` | `AuthController` | Público. El registro crea jugadores, el inicio de sesión entrega un JWT y la validación comprueba el token recibido. |
 | `GET /api/v1/profile`, `GET /api/v1/profile/{id}`, `PUT /api/v1/profile/{id}` | `UserProfileController` | Usuario autenticado. La consulta y edición por ID se limitan al propietario. |
 | `GET /api/v1/users`, `GET /api/v1/users/{id}`, `GET /api/v1/users/authorities` | `UserRestController` | Administrador. Consulta de cuentas y roles disponibles. |
 | `POST /api/v1/users`, `PUT /api/v1/users/{id}`, `DELETE /api/v1/users/{id}` | `UserRestController` | Administrador. Creación, edición y eliminación con las restricciones del último administrador y la propia cuenta. |
 | `GET /api/v1/currentuser` | `CurrentRestController` | Ruta pública con información de la sesión cuando está autenticada, sin contraseña. |
 
-`SecurityConfiguration` exige autenticación para el perfil y el rol `ADMIN` para la gestión de usuarios. Las rutas de partidas conservan su configuración de acceso y las operaciones de juego aplican las comprobaciones correspondientes en el controlador y los servicios.
+| Operaciones de partidas | Acceso |
+|---|---|
+| `GET /api/v1/matches`, consultas por ID o código, consultas del tablero y la reserva | Público. |
+| `POST /api/v1/matches/create`, `PUT /api/v1/matches/{code}/addPlayer` | Usuario autenticado. |
+| `PUT /api/v1/matches/code/{id}/edit`, eliminación por ID o código | Creador de la partida o administrador. |
+| `PUT /api/v1/matches/{code}/initializeTurn`, `PUT /api/v1/matches/start/{code}` | Participante autenticado de la partida. |
+| `PUT /api/v1/players/{code}/toggleReady`, `PUT /api/v1/players/{code}/notReady` | Participante autenticado. |
+| `PUT /api/v1/matches/{code}/changeTurn`, `setState`, `assignRope`, `assignNextRope`, `addCarabiner`, `deleteRope`, `move` y `stick` | Jugador autenticado durante su turno, sujeto a las reglas de la acción. |
+
+`SecurityConfiguration` exige autenticación para las modificaciones de partidas y perfiles, además del rol `ADMIN` en la gestión de usuarios. Los controladores y servicios comprueban la propiedad, la participación y el turno. Los objetos `CreateMatchRequest` y `EditMatchRequest` definen los campos admitidos al crear y editar una partida. El motor controla la evolución del estado, los ganadores y los turnos.
 
 ## Patrones de diseño y arquitectónicos aplicados
 Durante el desarrollo del sistema del rocódromo, se han aplicado distintos **patrones de diseño** con el objetivo de mejorar la **organización, mantenibilidad y extensibilidad del código**. Estos patrones han sido seleccionados en función de las necesidades específicas del dominio, como la construcción de estructuras complejas (tablero, secciones, jugadores), la generación dinámica de entidades o la reutilización de configuraciones.
@@ -967,6 +980,12 @@ Esta organización permite que todos los clientes compartan el backend y la base
 Cuando el servidor confirma la creación de una partida, `CreateMatch` usa el código recibido en la respuesta para navegar directamente a `/matches/{code}/lobby`. El flujo es igual para partidas públicas y privadas y permite al creador acceder inmediatamente a los participantes, la invitación y el estado de preparación desde la sala de espera.
 
 El listado de partidas utiliza una cuadrícula CSS de tres columnas y muestra hasta nueve partidas por página. En pantallas más estrechas se adapta a dos columnas y, en móviles, a una. Cada tarjeta ocupa el ancho disponible de su columna.
+
+### Decisión 21. Contrato OpenAPI y autorización de partidas
+
+Se documentan las operaciones de autenticación, perfiles, usuarios, partidas, sala de espera, juego y diagnóstico de sesión mediante sus anotaciones en los controladores. Los esquemas especifican los objetos que utiliza la API, incluidos el JWT de inicio de sesión, el tablero, las cuerdas y el jugador tras un movimiento. Las respuestas distinguen, entre otros casos, la creación (`201`), la eliminación sin contenido (`204`), los datos inválidos (`400`), la ausencia de autenticación (`401`), la falta de permisos (`403`), los recursos inexistentes (`404`) y los conflictos (`409`).
+
+La URL del servidor se declara relativa al origen de Swagger UI. Esto permite probar las operaciones desde Java o desde React usando el proxy configurado, también en red local. El JSON y YAML se generan a partir de las anotaciones, y las pruebas de integración comparan el contrato generado con los permisos y las respuestas del backend.
 
 
 ## Refactorizaciones aplicadas

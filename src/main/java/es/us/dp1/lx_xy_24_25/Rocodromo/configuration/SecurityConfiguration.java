@@ -68,10 +68,12 @@ public class SecurityConfiguration {
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/currentuser")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/auth/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/v3/api-docs/**")).permitAll()
+			.requestMatchers(AntPathRequestMatcher.antMatcher("/v3/api-docs.yaml")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui.html")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui/**")).permitAll()
 
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/matches/**")).permitAll()
+			.requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/v1/matches/**")).permitAll()
+			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/matches/**")).authenticated()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/plan")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/users/**")).hasAuthority(ADMIN)
 			.requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.DELETE, "/api/v1/profile/**")).denyAll()

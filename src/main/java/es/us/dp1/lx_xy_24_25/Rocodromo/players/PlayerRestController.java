@@ -14,6 +14,12 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.user.AuthoritiesService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.jwt.AuthEntryPointJwt.UnauthorizedResponse;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ErrorMessage;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 @RestController
 @RequestMapping("/api/v1/players")
@@ -35,6 +41,10 @@ public class PlayerRestController {
 
 
 
+    @Operation(summary = "Toggle lobby readiness", description = "Changes the authenticated participant's readiness between READY and NOT_READY.", tags = "Lobby")
+    @ApiResponse(responseCode = "200", description = "Player state updated", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Player.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Participant not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/{code}/toggleReady")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Player> toggleReadyStatus(@PathVariable String code) {
@@ -57,6 +67,10 @@ public class PlayerRestController {
     }
 
 
+    @Operation(summary = "Mark player as not ready", description = "Sets the authenticated participant's lobby state to NOT_READY.", tags = "Lobby")
+    @ApiResponse(responseCode = "200", description = "Player state updated", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Player.class)))
+    @ApiResponse(responseCode = "401", description = "Missing, invalid or expired JWT", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UnauthorizedResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Participant not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorMessage.class)))
     @PutMapping("/{code}/notReady")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Player> togglePlayerStatusToNotReady(@PathVariable String code) {

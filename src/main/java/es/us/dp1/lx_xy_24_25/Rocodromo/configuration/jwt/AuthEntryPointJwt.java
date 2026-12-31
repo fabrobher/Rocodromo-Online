@@ -1,8 +1,6 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.configuration.jwt;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,14 +28,14 @@ public class AuthEntryPointJwt implements AuthenticationEntryPoint {
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
-		final Map<String, Object> body = new HashMap<>();
-		body.put("status", HttpServletResponse.SC_UNAUTHORIZED);
-		body.put("error", "Unauthorized");
-		body.put("message", authException.getMessage());
-		body.put("path", request.getServletPath());
+		UnauthorizedResponse body = new UnauthorizedResponse(HttpServletResponse.SC_UNAUTHORIZED,
+				"Unauthorized", authException.getMessage(), request.getServletPath());
 
 		final ObjectMapper mapper = new ObjectMapper();
 		mapper.writeValue(response.getOutputStream(), body);
+	}
+
+	public record UnauthorizedResponse(int status, String error, String message, String path) {
 	}
 
 }

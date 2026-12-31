@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -35,6 +36,7 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.RopeRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerMovedDTO;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.Authorities;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 
 @WebMvcTest(controllers = MatchController.class)
@@ -58,6 +60,26 @@ class MatchControllerTest {
 
     @MockBean
     private HoldService holdService;
+
+    private User administrator;
+
+    @BeforeEach
+    void setUp() {
+        administrator = new User();
+        administrator.setId(1);
+        administrator.setUsername("admin1");
+        Authorities authority = new Authorities();
+        authority.setAuthority("ADMIN");
+        administrator.setAuthority(authority);
+        when(userService.findCurrentUser()).thenReturn(administrator);
+    }
+
+    private void addCurrentParticipant(Match match) {
+        Player player = new Player();
+        player.setUser(administrator);
+        player.setUsername(administrator.getUsername());
+        match.setPlayers(List.of(player));
+    }
 
     @Test
     void stick_returns_ok_and_match_json() throws Exception {
@@ -146,6 +168,9 @@ class MatchControllerTest {
     @Test
     void deleteMatchById_behaviour() throws Exception {
         // success
+        Match match = new Match();
+        match.setId(10);
+        when(matchService.getMatchById2(10)).thenReturn(Optional.of(match));
         doNothing().when(matchService).deleteMatch(10);
         mockMvc.perform(delete("/api/v1/matches/{id}", 10))
             .andExpect(status().isNoContent());
@@ -195,6 +220,7 @@ class MatchControllerTest {
     @Test
     void startMatch_sets_status_ok() throws Exception {
         Match m = new Match(); m.setCode("START1");
+        addCurrentParticipant(m);
         when(matchService.getMatchByCode("START1")).thenReturn(m);
         when(matchService.saveMatch(any())).thenReturn(m);
 
@@ -222,6 +248,7 @@ class MatchControllerTest {
     @Test
     void initializeAndChangeTurn_endpoints() throws Exception {
         Match m = new Match(); m.setCode("T1");
+        addCurrentParticipant(m);
         when(matchService.getMatchByCode("T1")).thenReturn(m);
         when(matchService.initializeFirstTurn(any())).thenReturn(m);
         when(matchService.endTurn("T1")).thenReturn(m);

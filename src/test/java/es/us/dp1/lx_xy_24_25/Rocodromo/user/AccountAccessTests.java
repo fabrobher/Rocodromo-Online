@@ -17,7 +17,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SpringBootTest(properties = {
-        "ROCODROMO_ADMIN_PASSWORD=admin-test-password",
         "spring.datasource.url=jdbc:h2:mem:account-access-tests"
 })
 @AutoConfigureMockMvc
@@ -64,7 +63,7 @@ class AccountAccessTests {
 
     @Test
     void adminCanCreateAndResetPasswordsWithoutExposingThem() throws Exception {
-        String bearer = "Bearer " + signIn("admin1", "admin-test-password").get("token").asText();
+        String bearer = "Bearer " + signIn("admin1", "4dm1n").get("token").asText();
         Authorities player = authorities.findByAuthority("PLAYER");
 
         String created = mvc.perform(post("/api/v1/users").header("Authorization", bearer)
@@ -86,7 +85,7 @@ class AccountAccessTests {
 
     @Test
     void lastAdministratorCannotBeDemoted() throws Exception {
-        JsonNode session = signIn("admin1", "admin-test-password");
+        JsonNode session = signIn("admin1", "4dm1n");
         String bearer = "Bearer " + session.get("token").asText();
         int adminId = session.get("id").asInt();
 
@@ -102,7 +101,7 @@ class AccountAccessTests {
 
     @Test
     void anotherAdministratorAllowsDemotion() throws Exception {
-        JsonNode session = signIn("admin1", "admin-test-password");
+        JsonNode session = signIn("admin1", "4dm1n");
         String bearer = "Bearer " + session.get("token").asText();
         int adminId = session.get("id").asInt();
 

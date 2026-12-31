@@ -18,6 +18,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -106,7 +107,7 @@ public class UserService {
     public User updateUser(@Valid User incoming, Integer idToUpdate) {
         Authorities adminRole = lockAdminRole();
         User toUpdate = userRepository.findById(idToUpdate)
-            .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("User", "id", idToUpdate));
         entityManager.refresh(toUpdate);
 
         Authorities newAuthority = incoming.getAuthority();
@@ -121,7 +122,7 @@ public class UserService {
             // comprobar unicidad
             userRepository.findByUsername(incoming.getUsername()).ifPresent(existing -> {
                 if (!existing.getId().equals(idToUpdate)) {
-                    throw new IllegalArgumentException("Username ya existe");
+                    throw new DataIntegrityViolationException("Username already exists");
                 }
             });
             toUpdate.setUsername(incoming.getUsername());

@@ -4,9 +4,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
 
 import jakarta.validation.constraints.NotNull;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-record AdminUserRequest(String username, String email, Integer number,
-        @JsonProperty(access = Access.WRITE_ONLY) String password, @NotNull Authorities authority) {
+record AdminUserRequest(
+        @Schema(example = "new-player", description = "Account username") String username,
+        @Schema(example = "player@example.test", description = "Account email") String email,
+        @Schema(example = "690000001", description = "Optional phone number") Integer number,
+        @JsonProperty(access = Access.WRITE_ONLY)
+        @Schema(accessMode = Schema.AccessMode.WRITE_ONLY, description = "Required on creation. Leave blank on edits to preserve the password.") String password,
+        @NotNull @Schema(description = "Role selected from GET /api/v1/users/authorities") Authorities authority) {
 
     User toUser() {
         User user = new User();

@@ -159,7 +159,7 @@ export default function MatchListing() {
           <div className="match-grid">
             {currentMatches.map((match) => {
               const status = (match.statusGame || "UNKNOWN").toUpperCase();
-              const isCreator = username === match.playerCreator;
+              const isCreator = Boolean(username && username === match.creator?.username);
               const playersLabel =
                 !match.users || match.users.length === 0
                   ? "No players"
