@@ -3,12 +3,6 @@
 <p align="center"><strong>Juego de mesa de escalada para 2 a 4 jugadores, en el navegador.</strong></p>
 
 <p align="center">
-  <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="32%" alt="Tablero y panel de jugadores"></a>
-  <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="32%" alt="Listado de partidas"></a>
-  <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="32%" alt="Sala de espera"></a>
-</p>
-
-<p align="center">
   <a href="#funcionalidades"><img src="https://img.shields.io/badge/Jugadores-2--4-blue" alt="Jugadores 2-4"></a>
   <a href="#funcionalidades"><img src="https://img.shields.io/badge/Partidas-P%C3%BAblicas%20y%20privadas-0f766e" alt="Partidas Públicas y privadas"></a>
   <a href="#funcionalidades"><img src="https://img.shields.io/badge/Tablero%20interactivo-6d28d9" alt="Tablero interactivo"></a>
@@ -24,6 +18,7 @@
 </p>
 
 <p align="center">
+  <a href="#capturas-de-pantalla">Capturas</a> ·
   <a href="#funcionalidades">Funcionalidades</a> ·
   <a href="#puesta-en-marcha-local">Puesta en marcha</a> ·
   <a href="#cómo-jugar">Cómo jugar</a> ·
@@ -33,6 +28,12 @@
 </p>
 
 Compite por llegar a la presa más alta de una pared modular de tres niveles. En cada turno eliges entre preparar tu equipo o escalar. Las cuerdas determinan qué presas puedes alcanzar y los mosquetones te permiten conseguir cuerdas más largas.
+
+## Capturas de pantalla
+
+| Tablero de juego | Listado de partidas | Sala de espera |
+|:---:|:---:|:---:|
+| <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="240" height="115" alt="Tablero y panel de jugadores"></a> | <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="240" height="115" alt="Listado de partidas"></a> | <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="240" height="115" alt="Sala de espera"></a> |
 
 ## Funcionalidades
 

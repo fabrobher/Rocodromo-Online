@@ -1,12 +1,6 @@
 # Rocódromo
 
 <p align="center">
-  <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="32%" alt="Climbing board and player panel"></a>
-  <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="32%" alt="Match listing"></a>
-  <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="32%" alt="Match lobby"></a>
-</p>
-
-<p align="center">
   <a href="#features"><img src="https://img.shields.io/badge/Players-2--4-blue" alt="Players 2-4"></a>
   <a href="#features"><img src="https://img.shields.io/badge/Matches-Public%20and%20private-0f766e" alt="Matches Public and private"></a>
   <a href="#features"><img src="https://img.shields.io/badge/Interactive%20board-6d28d9" alt="Interactive board"></a>
@@ -26,6 +20,12 @@
 Rocódromo is the web adaptation of the climbing board game. From 2 to 4 players compete to climb as high as possible on a modular three-level wall. On each turn, they can prepare their equipment or climb, managing ropes and carabiners to reach new holds.
 
 Academic project for Diseño y Pruebas I (DP1) at the University of Seville, 2024–2025. I developed the entire Rocódromo web adaptation using the course starter template.
+
+## Screenshots
+
+| Game board | Match listing | Match lobby |
+|:---:|:---:|:---:|
+| <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="240" height="115" alt="Climbing board and player panel"></a> | <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="240" height="115" alt="Match listing"></a> | <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="240" height="115" alt="Match lobby"></a> |
 
 ## How to play
 

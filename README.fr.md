@@ -1,12 +1,6 @@
 # Rocódromo
 
 <p align="center">
-  <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="32%" alt="Plateau d’escalade et panneau des joueurs"></a>
-  <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="32%" alt="Liste des parties"></a>
-  <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="32%" alt="Salle d’attente"></a>
-</p>
-
-<p align="center">
   <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Joueurs-2--4-blue" alt="Joueurs 2-4"></a>
   <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Parties-Publiques%20et%20priv%C3%A9es-0f766e" alt="Parties Publiques et privées"></a>
   <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Plateau%20interactif-6d28d9" alt="Plateau interactif"></a>
@@ -26,6 +20,12 @@
 Rocódromo est l’adaptation web du jeu de société d’escalade. De 2 à 4 joueurs s’affrontent pour grimper le plus haut possible sur un mur modulaire de trois niveaux. À chaque tour, ils peuvent préparer leur équipement ou escalader, en gérant les cordes et les mousquetons pour atteindre de nouvelles prises.
 
 Projet universitaire réalisé dans le cadre du cours Diseño y Pruebas I (DP1) à l’Université de Séville en 2024–2025. J’ai développé l’intégralité de l’adaptation web de Rocódromo à partir du projet de base fourni dans le cours.
+
+## Captures d’écran
+
+| Plateau de jeu | Liste des parties | Salle d’attente |
+|:---:|:---:|:---:|
+| <a href="docs/deliverables/images/FrontPage1.png"><img src="docs/deliverables/images/FrontPage1.png" width="240" height="115" alt="Plateau d’escalade et panneau des joueurs"></a> | <a href="docs/deliverables/images/Frontpage2.png"><img src="docs/deliverables/images/Frontpage2.png" width="240" height="115" alt="Liste des parties"></a> | <a href="docs/deliverables/images/FrontPage3.png"><img src="docs/deliverables/images/FrontPage3.png" width="240" height="115" alt="Salle d’attente"></a> |
 
 ## Comment jouer
 
