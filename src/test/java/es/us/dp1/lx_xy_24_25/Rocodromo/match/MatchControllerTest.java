@@ -1,6 +1,10 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.match;
 
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -15,6 +19,9 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -24,6 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.HoldService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
@@ -323,5 +331,305 @@ class MatchControllerTest {
                 .content(body2))
             .andExpect(status().isBadRequest())
             .andExpect(content().string("You fell"));
+    }
+
+    @Test
+    void ropeSupplyReturnsAvailableRopesOrNotFound() throws Exception {
+        Rope rope = new Rope();
+        rope.setNumberCarabiners(0);
+        rope.setId(7);
+        rope.setRopeColor(Color.GREEN);
+        rope.setLength(28.65);
+        Gameboard board = new Gameboard();
+        board.setRopes(List.of(rope));
+        when(matchService.getGameboardByMatchCode("SUPPLY")).thenReturn(board);
+        mockMvc.perform(get("/api/v1/matches/code/SUPPLY/ropes"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(7))
+                .andExpect(jsonPath("$[0].ropeColor").value("GREEN"))
+                .andExpect(jsonPath("$[0].length").value(28.65));
+        mockMvc.perform(get("/api/v1/matches/code/UNKNOWN/ropes"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void takingShortestRopeReturnsSelectedRopeOrBadRequest() throws Exception {
+        Rope rope = new Rope();
+        rope.setNumberCarabiners(0);
+        rope.setId(9);
+        rope.setRopeColor(Color.BLUE);
+        when(matchService.assignShortestRopeToCurrentPlayer("MC", Color.BLUE)).thenReturn(rope);
+        when(matchService.assignShortestRopeToCurrentPlayer("MC", Color.RED))
+                .thenThrow(new IllegalStateException("No ropes available"));
+        mockMvc.perform(put("/api/v1/matches/MC/assignRope/blue"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(9));
+        mockMvc.perform(put("/api/v1/matches/MC/assignRope/red"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("No ropes available"));
+        mockMvc.perform(put("/api/v1/matches/MC/assignRope/invalid"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("Invalid color: invalid"));
+    }
+
+    @Test
+    void takingLongerRopeReturnsSelectedRopeOrBadRequest() throws Exception {
+        Rope rope = new Rope();
+        rope.setNumberCarabiners(0);
+        rope.setId(10);
+        rope.setLength(48.65);
+        when(matchService.assignLongerRopeBasedOnCarabiners("MC", Color.GREEN)).thenReturn(rope);
+        when(matchService.assignLongerRopeBasedOnCarabiners("MC", Color.RED))
+                .thenThrow(new IllegalStateException("No longer rope available"));
+        mockMvc.perform(put("/api/v1/matches/MC/assignNextRope/green"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.length").value(48.65));
+        mockMvc.perform(put("/api/v1/matches/MC/assignNextRope/red"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("No longer rope available"));
+        mockMvc.perform(put("/api/v1/matches/MC/assignNextRope/invalid"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("Invalid color: invalid"));
+    }
+
+    @Test
+    void addingCarabinerReturnsUpdatedRopeOrBadRequest() throws Exception {
+        Rope rope = new Rope();
+        rope.setNumberCarabiners(0);
+        rope.setId(11);
+        rope.setNumberCarabiners(1);
+        when(matchService.addCarabinerToShortestRope("MC", Color.PURPLE)).thenReturn(rope);
+        when(matchService.addCarabinerToShortestRope("MC", Color.RED))
+                .thenThrow(new IllegalStateException("Limit reached"));
+        mockMvc.perform(put("/api/v1/matches/MC/addCarabiner/purple"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(11))
+                .andExpect(jsonPath("$.numberCarabiners").value(1));
+        mockMvc.perform(put("/api/v1/matches/MC/addCarabiner/red"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("Limit reached"));
+    }
+
+    @Test
+    void returningRopeReturnsSelectedRopeOrBadRequest() throws Exception {
+        Rope rope = new Rope();
+        rope.setNumberCarabiners(0);
+        rope.setId(12);
+        when(matchService.deleteShortestRopeFromCurrentPlayer("MC", Color.ORANGE)).thenReturn(rope);
+        when(matchService.deleteShortestRopeFromCurrentPlayer("MC", Color.RED))
+                .thenThrow(new IllegalStateException("No rope in inventory"));
+        mockMvc.perform(put("/api/v1/matches/MC/deleteRope/orange"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(12));
+        mockMvc.perform(put("/api/v1/matches/MC/deleteRope/red"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("No rope in inventory"));
+        mockMvc.perform(put("/api/v1/matches/MC/deleteRope/invalid"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("Invalid color: invalid"));
+    }
+
+    @Test
+    void unknownMatchCodeIsRejectedByLookupJoinAndStart() throws Exception {
+        mockMvc.perform(get("/api/v1/matches/code/UNKNOWN"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/v1/matches/UNKNOWN/addPlayer"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.message").value("Match not found"));
+        mockMvc.perform(put("/api/v1/matches/start/UNKNOWN"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Match not found with code: UNKNOWN"));
+        verify(matchService, never()).saveMatch(any());
+    }
+
+    @Test
+    void deleteByIdHandlesMatchDisappearingDuringDeletion() throws Exception {
+        Match existing = new Match();
+        when(matchService.getMatchById2(10)).thenReturn(Optional.of(existing));
+        doThrow(new IllegalArgumentException("Match not found")).when(matchService).deleteMatch(10);
+        mockMvc.perform(delete("/api/v1/matches/10"))
+                .andExpect(status().isNotFound()).andExpect(content().string("Match not found with id 10"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "/api/v1/matches/10, Cannot delete match because it still has players associated.",
+        "/api/v1/matches/code/MC, Cannot delete match because there are players linked to it."
+    })
+    void deleteReportsDataConflictAndUnexpectedError(String endpoint, String conflictMessage) throws Exception {
+        Match existing = new Match();
+        existing.setId(10);
+        when(matchService.getMatchById2(10)).thenReturn(Optional.of(existing));
+        when(matchService.getMatchByCode("MC")).thenReturn(existing);
+        doThrow(new DataIntegrityViolationException("Foreign key conflict"))
+                .doThrow(new IllegalStateException("Storage unavailable")).when(matchService).deleteMatch(10);
+        mockMvc.perform(delete(endpoint)).andExpect(status().isConflict())
+                .andExpect(content().string(conflictMessage));
+        mockMvc.perform(delete(endpoint)).andExpect(status().isInternalServerError())
+                .andExpect(content().string("Unexpected error while deleting the match: Storage unavailable"));
+    }
+
+    @Test
+    void createRejectsMissingCurrentUser() throws Exception {
+        when(userService.findCurrentUser()).thenReturn(null);
+        mockMvc.perform(post("/api/v1/matches/create").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"New match\",\"code\":\"NEW\",\"isPublic\":true}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("We could not find the current user"));
+        verify(matchService, never()).initializeMatch(any(), any(), any(), any());
+    }
+
+    @Test
+    void editMissingMatchReturnsNotFound() throws Exception {
+        when(matchService.getMatchById2(99)).thenReturn(Optional.empty());
+        mockMvc.perform(put("/api/v1/matches/code/99/edit").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"New name\"}"))
+                .andExpect(status().isNotFound());
+        verify(matchService, never()).saveMatch(any());
+    }
+
+    @Test
+    void creatorCanEditAllFieldsAndOmittedFieldsArePreserved() throws Exception {
+        User creator = new User();
+        creator.setId(15);
+        creator.setUsername("creator");
+        Match existing = new Match();
+        existing.setId(10);
+        existing.setCreator(creator);
+        existing.setName("Original name");
+        existing.setCode("ORIGINAL");
+        existing.setIsPublic(true);
+        when(userService.findCurrentUser()).thenReturn(creator);
+        when(matchService.getMatchById2(10)).thenReturn(Optional.of(existing));
+        when(matchService.saveMatch(existing)).thenReturn(existing);
+        mockMvc.perform(put("/api/v1/matches/code/10/edit").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Updated name\",\"code\":\"UPDATED\",\"isPublic\":false}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Updated name"))
+                .andExpect(jsonPath("$.code").value("UPDATED")).andExpect(jsonPath("$.isPublic").value(false));
+        mockMvc.perform(put("/api/v1/matches/code/10/edit").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"isPublic\":true}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Updated name"))
+                .andExpect(jsonPath("$.code").value("UPDATED")).andExpect(jsonPath("$.isPublic").value(true));
+        assertThat(existing.getId()).isEqualTo(10);
+    }
+
+    @Test
+    void nonCreatorWithoutAuthorityCannotEditOrDelete() throws Exception {
+        User outsider = new User();
+        outsider.setId(99);
+        Match existing = new Match();
+        existing.setCreator(administrator);
+        when(userService.findCurrentUser()).thenReturn(outsider);
+        when(matchService.getMatchById2(10)).thenReturn(Optional.of(existing));
+        mockMvc.perform(put("/api/v1/matches/code/10/edit").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Forbidden edit\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/v1/matches/10")).andExpect(status().isForbidden());
+        verify(matchService, never()).saveMatch(any());
+        verify(matchService, never()).deleteMatch(10);
+    }
+
+    @Test
+    void joiningRequiresExistingUserWithId() throws Exception {
+        Match existing = new Match();
+        existing.setPlayers(new ArrayList<>());
+        when(matchService.getMatchByCode("MC")).thenReturn(existing);
+        when(userService.findCurrentUser()).thenReturn(null, new User());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mockMvc.perform(put("/api/v1/matches/MC/addPlayer"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.message").value("User not found or invalid"));
+        }
+        verify(playerService, never()).savePlayer(any());
+    }
+
+    @Test
+    void joiningAlreadyJoinedUserReturnsConflict() throws Exception {
+        Match existing = new Match();
+        addCurrentParticipant(existing);
+        when(matchService.getMatchByCode("MC")).thenReturn(existing);
+        mockMvc.perform(put("/api/v1/matches/MC/addPlayer"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("User is already part of this match"));
+        verify(playerService, never()).savePlayer(any());
+        verify(matchService, never()).saveMatch(any());
+        assertThat(existing.getPlayers()).hasSize(1);
+    }
+
+    @Test
+    void joiningUserAlreadyInUsersListDoesNotDuplicateAssociation() throws Exception {
+        Match existing = new Match();
+        User other = new User();
+        other.setId(11);
+        other.setUsername("other");
+        Player participant = new Player();
+        participant.setUser(other);
+        participant.setUsername(other.getUsername());
+        existing.setPlayers(new ArrayList<>(List.of(participant)));
+        existing.setUsers(new ArrayList<>(List.of(other, administrator)));
+        when(matchService.getMatchByCode("MC")).thenReturn(existing);
+        mockMvc.perform(put("/api/v1/matches/MC/addPlayer"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.usernames[1]").value("admin1"));
+        assertThat(existing.getUsers()).containsExactly(other, administrator);
+        assertThat(existing.getPlayers()).hasSize(2);
+        assertThat(existing.getPlayers().get(1).getUser()).isSameAs(administrator);
+    }
+
+    @Test
+    void startingAndInitializingRejectMissingParticipants() throws Exception {
+        Match existing = new Match();
+        when(matchService.getMatchByCode("MC")).thenReturn(existing);
+        existing.setPlayers(null);
+        mockMvc.perform(put("/api/v1/matches/start/MC")).andExpect(status().isForbidden());
+        Player missingUser = new Player();
+        existing.setPlayers(List.of(missingUser));
+        mockMvc.perform(put("/api/v1/matches/MC/initializeTurn")).andExpect(status().isForbidden());
+        verify(matchService, never()).saveMatch(any());
+        verify(matchService, never()).initializeFirstTurn(any());
+    }
+
+    @Test
+    void initializeAndEndTurnReturnServiceRejection() throws Exception {
+        Match existing = new Match();
+        addCurrentParticipant(existing);
+        when(matchService.getMatchByCode("MC")).thenReturn(existing);
+        when(matchService.initializeFirstTurn(existing)).thenThrow(new IllegalStateException("Cannot initialize turn"));
+        when(matchService.endTurn("MC")).thenThrow(new IllegalStateException("Cannot end turn"));
+        mockMvc.perform(put("/api/v1/matches/MC/initializeTurn"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("Cannot initialize turn"));
+        mockMvc.perform(put("/api/v1/matches/MC/changeTurn"))
+                .andExpect(status().isBadRequest()).andExpect(content().string("Cannot end turn"));
+    }
+
+    @Test
+    void stickDistinguishesMissingMatchFromUnexpectedServerFailure() throws Exception {
+        when(matchService.stick("MISSING")).thenThrow(new ResourceNotFoundException("Match not found"));
+        when(matchService.stick("MC")).thenThrow(new RuntimeException("Storage unavailable"));
+        mockMvc.perform(put("/api/v1/matches/MISSING/stick"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Match not found"));
+        mockMvc.perform(put("/api/v1/matches/MC/stick"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error").value("Internal server error while processing stick action."));
+    }
+
+    @Test
+    void invalidJsonAndInvalidParameterAreReportedAsBadRequests() throws Exception {
+        mockMvc.perform(post("/api/v1/matches/create").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid request body or parameter value."));
+        mockMvc.perform(get("/api/v1/matches/not-an-id"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.statusCode").value(400))
+                .andExpect(jsonPath("$.message").value("Invalid request body or parameter value."));
+        verify(matchService, never()).initializeMatch(any(), any(), any(), any());
+    }
+
+    @Test
+    void invalidMatchFieldsReturnValidationErrors() throws Exception {
+        mockMvc.perform(post("/api/v1/matches/create").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"x\",\"code\":\"\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.statusCode").value(400))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("name="), org.hamcrest.Matchers.containsString("code="),
+                        org.hamcrest.Matchers.containsString("isPublic="))));
+        verify(matchService, never()).initializeMatch(any(), any(), any(), any());
+    }
+
+    @Test
+    void dataConflictReturnsGenericConflictMessage() throws Exception {
+        when(matchService.initializeMatch(any(), any(), any(), any()))
+                .thenThrow(new DataIntegrityViolationException("duplicate database value"));
+        mockMvc.perform(post("/api/v1/matches/create").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"New match\",\"code\":\"NEW\",\"isPublic\":true}"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.statusCode").value(409))
+                .andExpect(jsonPath("$.message").value("The change conflicts with existing data. Check for duplicate values."));
     }
 }

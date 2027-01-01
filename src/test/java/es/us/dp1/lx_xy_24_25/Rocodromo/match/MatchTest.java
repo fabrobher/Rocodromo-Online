@@ -119,4 +119,49 @@ class MatchTest {
         boolean result = match.shouldFinishNow(players);
         assertThat(result).isFalse();
     }
+
+    @Test
+    void fullConstructorInitializesMatchFieldsAndFinalRound() {
+        LocalDateTime start = LocalDateTime.of(2026, 1, 1, 10, 0);
+        LocalDateTime end = start.plusMinutes(10);
+        User creator = new User();
+        Player player = new Player();
+        player.setNumberTurns(3);
+        Gameboard board = new Gameboard();
+        List<User> users = List.of(creator);
+        List<Player> players = List.of(player);
+        Match match = new Match("CODE", start, end, false, StatusGame.FINISHED,
+                List.of("winner"), true, 3, board, users, creator, players, player);
+        assertThat(match.getCode()).isEqualTo("CODE");
+        assertThat(match.getStartDate()).isEqualTo(start);
+        assertThat(match.getEndDate()).isEqualTo(end);
+        assertThat(match.getIsPublic()).isFalse();
+        assertThat(match.getStatusGame()).isEqualTo(StatusGame.FINISHED);
+        assertThat(match.getWinners()).containsExactly("winner");
+        assertThat(match.getIsFinalRound()).isTrue();
+        assertThat(match.getTurnsToEnd()).isEqualTo(3);
+        assertThat(match.getGameboard()).isSameAs(board);
+        assertThat(match.getUsers()).containsExactly(creator);
+        assertThat(match.getCreator()).isSameAs(creator);
+        assertThat(match.getPlayers()).containsExactly(player);
+        assertThat(match.getCurrentTurnPlayer()).isSameAs(player);
+        assertThat(match.shouldFinishNow(players)).isTrue();
+    }
+
+    @Test
+    void finalRoundCannotFinishWithoutParticipantsOrTurnTarget() {
+        Match match = new Match();
+        match.setFinalRound(true);
+        match.setTurnsToEnd(2);
+        assertThat(match.shouldFinishNow(null)).isFalse();
+        assertThat(match.shouldFinishNow(List.of())).isFalse();
+        Player player = new Player();
+        player.setNumberTurns(2);
+        match.setTurnsToEnd(null);
+        assertThat(match.shouldFinishNow(List.of(player))).isFalse();
+        match.setTurnsToEnd(2);
+        assertThat(match.shouldFinishNow(List.of(player))).isTrue();
+        player.setNumberTurns(null);
+        assertThat(match.shouldFinishNow(List.of(player))).isFalse();
+    }
 }

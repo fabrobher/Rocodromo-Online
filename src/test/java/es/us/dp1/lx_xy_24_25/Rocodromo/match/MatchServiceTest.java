@@ -1486,6 +1486,62 @@ class MatchServiceTest {
             .hasMessageContaining("You can only stick when you are on a level 3 hold.");
     }
 
+    @Test
+    void chosenActionCannotBeChangedDuringTheSameTurn() {
+        Match match = createClimbingMatch("ACTIONLOCK", 1);
+        Player player = match.getCurrentTurnPlayer();
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+        assertThat(matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING)).isEqualTo(player);
+        assertThatThrownBy(() -> matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("already chose an action");
+        assertThat(player.getPlayerState()).isEqualTo(PlayerActions.PREPARING);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+    }
+
+    @Test
+    void shortestRopeCannotBeTakenWithFullInventory() {
+        Match match = createClimbingMatch("FULLSHORTEST", 3);
+        Player player = match.getCurrentTurnPlayer();
+        Gameboard board = match.getGameboard();
+        Rope available = createRope(board, 20.0, 0);
+        board.getRopes().add(available);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+        assertThatThrownBy(() -> matchService.assignShortestRopeToCurrentPlayer(match.getCode(), Color.GREEN))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("maximum number of ropes");
+        assertThat(player.getRopesInventory()).hasSize(3);
+        assertThat(board.getRopes()).containsExactly(available);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+    }
+
+    @Test
+    void longerRopeRequiresCarabinersOnTheShortest() {
+        Match match = createClimbingMatch("NOSKIP", 0);
+        Player player = match.getCurrentTurnPlayer();
+        Gameboard board = match.getGameboard();
+        Rope shortest = createRope(board, 20.0, 0);
+        Rope longer = createRope(board, 30.0, 0);
+        board.getRopes().addAll(List.of(shortest, longer));
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+        assertThatThrownBy(() -> matchService.assignLongerRopeBasedOnCarabiners(match.getCode(), Color.GREEN))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("shortest rope has no carabiners");
+        assertThat(player.getRopesInventory()).isEmpty();
+        assertThat(board.getRopes()).containsExactlyInAnyOrder(shortest, longer);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+    }
+
+    @Test
+    void returningRopeRequiresMatchingColorInInventory() {
+        Match match = createClimbingMatch("NORETURN", 1);
+        Player player = match.getCurrentTurnPlayer();
+        Rope carried = player.getRopesInventory().get(0);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+        assertThatThrownBy(() -> matchService.deleteShortestRopeFromCurrentPlayer(match.getCode(), Color.BLUE))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("No ropes of this color");
+        assertThat(player.getRopesInventory()).containsExactly(carried);
+        assertThat(match.getGameboard().getRopes()).isEmpty();
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+    }
+
     private Match createClimbingMatch(String code, int inventorySize) {
         Authorities authority = new Authorities();
         authority.setAuthority("PLAYER");

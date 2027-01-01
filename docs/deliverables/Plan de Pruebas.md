@@ -43,6 +43,39 @@ Las pruebas se ejecutarán en el entorno de desarrollo y, eventualmente, en el e
 
 JaCoCo genera el informe del backend en `target/site/jacoco/index.html` durante la fase `prepare-package` de Maven.
 
+Desde la raíz del proyecto, ejecuta las pruebas y genera el informe de cobertura.
+
+**Windows (CMD):**
+
+```cmd
+mvnw.cmd clean verify
+start "" "target\site\jacoco\index.html"
+```
+
+**Windows (PowerShell):**
+
+```powershell
+.\mvnw.cmd clean verify
+Start-Process target/site/jacoco/index.html
+```
+
+**Linux y macOS:**
+
+```bash
+./mvnw clean verify
+```
+
+Abre `target/site/jacoco/index.html` en el navegador. La fila **Total** muestra la cobertura global del backend. La columna **Cov.** junto a **Missed Instructions** indica la cobertura de instrucciones, que se utiliza para comprobar el objetivo del 70% establecido en este plan. La segunda columna **Cov.** indica la cobertura de ramas. También se muestran los contadores de líneas, métodos y clases. El archivo `target/site/jacoco/jacoco.xml` contiene los datos completos del informe.
+
+Para medir la cobertura del frontend con Jest y React Testing Library, ejecuta desde la raíz:
+
+```cmd
+cd frontend
+npm.cmd test -- --watchAll=false --runInBand --coverage
+```
+
+En Linux y macOS utiliza `npm` en lugar de `npm.cmd`. La fila **All files** del resumen de Jest muestra la cobertura global de sentencias, ramas, funciones y líneas. El informe HTML se encuentra en `frontend/coverage/lcov-report/index.html`, que puedes abrir en el navegador o mediante `start "" "coverage\lcov-report\index.html"` desde `frontend/` en CMD.
+
 ### 5.2 Trazabilidad con las pruebas automatizadas
 
 Las pruebas de [MatchServiceTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchServiceTest.java) verifican reglas de juego. Las de [MatchControllerTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchControllerTest.java) verifican las respuestas HTTP de las operaciones de partida.
@@ -71,6 +104,14 @@ Las pruebas de [MatchServiceTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Roco
 | HU-18 | `addPlayerToMatch_rejects_fifth_player`, `MatchLobby.test.js`, `CreateMatch.test.js`, `MatchListing.test.js` | Se rechaza el quinto jugador, se comprueba la preparación de la sala y la navegación tras la cuenta atrás. |
 | HU-20 a HU-22 | `AccountAccessTests`, `AuthControllerTests`, `AuthServiceTests`, `UserServiceTests`, `UserControllerTests`, `UserListAdmin.test.js` | Registro, autenticación, propiedad del perfil, gestión de usuarios, protección del último administrador y exclusión de contraseñas de las respuestas. |
 | Seguridad y contrato API | `OpenApiContractTests`, `MatchControllerTest` | El contrato OpenAPI y las respuestas de la API reflejan los permisos y las validaciones de las operaciones. |
+| HU-01, HU-18 | `generatedBoardAndReserveAreAvailableThroughPublicApi`, `lobbyReadinessChangesOnlyForTheAuthenticatedParticipant` (`AccountAccessTests`) | El tablero y la reserva reales se serializan correctamente; únicamente los participantes autenticados modifican su propio estado de preparación. |
+| HU-02, HU-03, HU-04 | `chosenActionCannotBeChangedDuringTheSameTurn`, `shortestRopeCannotBeTakenWithFullInventory`, `longerRopeRequiresCarabinersOnTheShortest`, `returningRopeRequiresMatchingColorInInventory` | Se mantienen el inventario, el turno y la acción elegida cuando se rechaza una operación. |
+| HU-03, HU-04 | `MatchControllerTest` | Los endpoints para tomar, devolver y modificar cuerdas responden correctamente ante operaciones válidas y rechazadas. |
+| HU-20, HU-22 | `InitialAdminTest`, `JwtUtilsTest`, `currentSessionReportsIdentityWithoutExposingPassword` (`AccountAccessTests`) | Creación y recuperación de credenciales del administrador inicial, rechazo de JWT inválidos o expirados y consulta de la sesión sin exponer la contraseña. |
+| HU-01 a HU-18 | `MatchServiceUnitTest` junto con `MatchServiceTest` | Consultas y eliminación de partidas, validaciones de participantes y estados, gestión de cuerdas, caídas, cambios de turno y clasificación final, incluidos los casos defensivos de datos incompletos. |
+| HU-10, HU-11, HU-15, HU-18 | `MatchTest`, `MatchControllerTest` | Finalización con un objetivo de turnos válido, edición parcial, incorporación de participantes sin duplicados, control de permisos y respuestas ante errores de partida. |
+| Seguridad y contrato API | `ExceptionHandlerControllerTest`, `MatchControllerTest` | Respuestas HTTP coherentes ante solicitudes inválidas, conflictos de datos, recursos inexistentes, acceso denegado y errores inesperados, además del contrato de compatibilidad para recursos ajenos. |
+| HU-06, HU-09, HU-18 | `HoldServiceTest`, `HoldMapperTest`, `PlayerServiceTest` | Consultas, cálculo de distancias, actualización de ocupación y conversión de presas a DTO, además de la identificación del jugador autenticado en una partida y el tratamiento de jugadores o identidades inexistentes. |
 
 #### Ejecución y registro de resultados
 
@@ -81,10 +122,10 @@ Las pruebas de [MatchServiceTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Roco
 
 | Última ejecución automatizada (01/01/2027) | Ejecutadas | Superadas | Fallos y errores |
 | --- | ---: | ---: | ---: |
-| Backend (JUnit 5, Maven) | 109 | 109 | 0 |
+| Backend (JUnit 5, Maven) | 213 | 213 | 0 |
 | Frontend (Jest, React Testing Library) | 21 | 21 | 0 |
 
-La cobertura porcentual y la ejecución completa de los casos manuales quedan pendientes de registrar en esta revisión.
+El informe JaCoCo regenerado tras ampliar las pruebas registra un 92,68% de instrucciones, un 93,57% de líneas y un 81,32% de ramas cubiertas. La cobertura de instrucciones supera el objetivo del 70%. `MatchService`, `MatchController`, `Match`, `HoldService`, `HoldMapper` y `PlayerService` alcanzan el 100% de instrucciones, líneas, ramas y métodos mediante pruebas unitarias y de integración. `ExceptionHandlerController` alcanza el 100% de instrucciones, líneas y métodos; JaCoCo no registra ramas en esta clase. Las clases `InitialAdmin` y `JwtUtils` alcanzan el 100% de cobertura de líneas. La cobertura de frontend y la ejecución completa de los casos manuales quedan pendientes de registrar.
 
 ### 5.3 Comprobaciones en navegador
 

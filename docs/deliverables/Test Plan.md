@@ -43,6 +43,39 @@ The tests will be carried out in the development environment and, eventually, in
 
 JaCoCo generates the backend report in `target/site/jacoco/index.html` during the `prepare-package` phase of Maven.
 
+From the project root, run the tests and generate the coverage report.
+
+**Windows (CMD):**
+
+```cmd
+mvnw.cmd clean verify
+start "" "target\site\jacoco\index.html"
+```
+
+**Windows (PowerShell):**
+
+```powershell
+.\mvnw.cmd clean verify
+Start-Process target/site/jacoco/index.html
+```
+
+**Linux and macOS:**
+
+```bash
+./mvnw clean verify
+```
+
+Open `target/site/jacoco/index.html` in a browser. The **Total** row shows overall backend coverage. The **Cov.** column next to **Missed Instructions** shows instruction coverage, which is used to assess the 70% target in this plan. The second **Cov.** column shows branch coverage. Line, method and class counters are also available. The file `target/site/jacoco/jacoco.xml` contains the complete report data.
+
+To measure frontend coverage with Jest and React Testing Library, run the following from the project root:
+
+```cmd
+cd frontend
+npm.cmd test -- --watchAll=false --runInBand --coverage
+```
+
+On Linux and macOS, use `npm` in place of `npm.cmd`. The **All files** row in the Jest summary shows overall statement, branch, function and line coverage. The HTML report is available at `frontend/coverage/lcov-report/index.html`. Open it in a browser or run `start "" "coverage\lcov-report\index.html"` from `frontend/` in CMD.
+
 ### 5.2 Traceability with automated tests
 
 [MatchServiceTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchServiceTest.java) tests check game rules. [MatchControllerTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchControllerTest.java) tests check HTTP responses for match operations.
@@ -71,6 +104,14 @@ JaCoCo generates the backend report in `target/site/jacoco/index.html` during th
 | HU-18 | `addPlayerToMatch_rejects_fifth_player`, `MatchLobby.test.js`, `CreateMatch.test.js`, `MatchListing.test.js` | The fifth player is rejected, lobby readiness and navigation after the countdown are checked. |
 | HU-20 to HU-22 | `AccountAccessTests`, `AuthControllerTests`, `AuthServiceTests`, `UserServiceTests`, `UserControllerTests`, `UserListAdmin.test.js` | Registration, authentication, profile ownership, user management, last administrator protection and password exclusion from responses. |
 | Security and API contract | `OpenApiContractTests`, `MatchControllerTest` | The OpenAPI contract and API responses reflect the permissions and validations of operations. |
+| HU-01, HU-18 | `generatedBoardAndReserveAreAvailableThroughPublicApi`, `lobbyReadinessChangesOnlyForTheAuthenticatedParticipant` (`AccountAccessTests`) | The actual board and rope supply are serialized correctly; authenticated participants can modify only their own readiness state. |
+| HU-02, HU-03, HU-04 | `chosenActionCannotBeChangedDuringTheSameTurn`, `shortestRopeCannotBeTakenWithFullInventory`, `longerRopeRequiresCarabinersOnTheShortest`, `returningRopeRequiresMatchingColorInInventory` | Rejected operations preserve the inventory, turn and chosen action. |
+| HU-03, HU-04 | `MatchControllerTest` | The endpoints for taking, returning and modifying ropes respond correctly to accepted and rejected operations. |
+| HU-20, HU-22 | `InitialAdminTest`, `JwtUtilsTest`, `currentSessionReportsIdentityWithoutExposingPassword` (`AccountAccessTests`) | Initial administrator credential creation and recovery, rejection of invalid or expired JWTs, and session information without exposing passwords. |
+| HU-01 to HU-18 | `MatchServiceUnitTest` together with `MatchServiceTest` | Match queries and deletion, participant and state validation, rope management, falls, turn changes and final ranking, including defensive cases involving incomplete data. |
+| HU-10, HU-11, HU-15, HU-18 | `MatchTest`, `MatchControllerTest` | Match completion with a valid turn target, partial edits, joining without duplicate participants, access controls and match error responses. |
+| Security and API contract | `ExceptionHandlerControllerTest`, `MatchControllerTest` | Consistent HTTP responses to invalid requests, data conflicts, missing resources, access denial and unexpected errors, as well as the legacy resource ownership response contract. |
+| HU-06, HU-09, HU-18 | `HoldServiceTest`, `HoldMapperTest`, `PlayerServiceTest` | Hold queries, distance calculation, occupancy updates and DTO conversion, as well as identification of the authenticated player in a match and handling of missing players or identities. |
 
 #### Implementation and recording of results
 
@@ -81,10 +122,10 @@ JaCoCo generates the backend report in `target/site/jacoco/index.html` during th
 
 | Latest automated run (2027-01-01) | Executed | Passed | Failures and errors |
 | --- | ---: | ---: | ---: |
-| Backend (JUnit 5, Maven) | 109 | 109 | 0 |
+| Backend (JUnit 5, Maven) | 213 | 213 | 0 |
 | Frontend (Jest, React Testing Library) | 21 | 21 | 0 |
 
-Percentage coverage and the complete manual test run remain to be recorded in this review.
+The JaCoCo report regenerated after expanding the tests records 92.68% instruction coverage, 93.57% line coverage and 81.32% branch coverage. Instruction coverage exceeds the 70% target. `MatchService`, `MatchController`, `Match`, `HoldService`, `HoldMapper` and `PlayerService` reach 100% instruction, line, branch and method coverage through unit and integration tests. `ExceptionHandlerController` reaches 100% instruction, line and method coverage; JaCoCo reports no branches in this class. The `InitialAdmin` and `JwtUtils` classes reach 100% line coverage. Frontend coverage and the complete manual test run remain to be recorded.
 
 ### 5.3 Browser checks
 

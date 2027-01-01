@@ -118,6 +118,67 @@ class AccountAccessTests {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void currentSessionReportsIdentityWithoutExposingPassword() throws Exception {
+        mvc.perform(get("/api/v1/currentuser"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value(">> currentUserInfo: Principal Null "));
+
+        JsonNode session = signIn("player1", "0wn3r");
+        mvc.perform(get("/api/v1/currentuser")
+                .header("Authorization", "Bearer " + session.get("token").asText()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value(">> currentUserInfo Id: "
+                        + session.get("id").asInt() + "- Username: player1"));
+    }
+
+    @Test
+    void lobbyReadinessChangesOnlyForTheAuthenticatedParticipant() throws Exception {
+        String first = "Bearer " + signIn("player1", "0wn3r").get("token").asText();
+        String second = "Bearer " + signIn("player2", "0wn3r").get("token").asText();
+        mvc.perform(post("/api/v1/matches/create").header("Authorization", first)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Readiness test\",\"code\":\"READYTEST\",\"isPublic\":true}"))
+                .andExpect(status().isCreated());
+        mvc.perform(put("/api/v1/players/READYTEST/toggleReady").header("Authorization", second))
+                .andExpect(status().isNotFound());
+        mvc.perform(put("/api/v1/matches/READYTEST/addPlayer").header("Authorization", second))
+                .andExpect(status().isOk());
+        mvc.perform(put("/api/v1/players/READYTEST/toggleReady").header("Authorization", first))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("player1"))
+                .andExpect(jsonPath("$.lobbyState").value("READY"));
+        mvc.perform(put("/api/v1/players/READYTEST/toggleReady").header("Authorization", first))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.lobbyState").value("NOT_READY"));
+        mvc.perform(put("/api/v1/players/READYTEST/toggleReady").header("Authorization", second))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("player2"))
+                .andExpect(jsonPath("$.lobbyState").value("READY"));
+        mvc.perform(put("/api/v1/players/READYTEST/notReady").header("Authorization", second))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.lobbyState").value("NOT_READY"));
+    }
+
+    @Test
+    void generatedBoardAndReserveAreAvailableThroughPublicApi() throws Exception {
+        String bearer = "Bearer " + signIn("player1", "0wn3r").get("token").asText();
+        mvc.perform(post("/api/v1/matches/create").header("Authorization", bearer)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Board test\",\"code\":\"BOARDTEST\",\"isPublic\":true}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/matches/code/BOARDTEST/gameboard"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.sections.length()").value(3))
+                .andExpect(jsonPath("$.sections[0].stageLeft.holds[0].id").isNumber())
+                .andExpect(jsonPath("$.sections[0].stageLeft.holds[0].holdColor").isString())
+                .andExpect(jsonPath("$.sections[0].stageRight.holds[0].position_y").isNumber())
+                .andExpect(jsonPath("$.ropes.length()").value(20));
+        mvc.perform(get("/api/v1/matches/code/BOARDTEST/ropes"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(20));
+        mvc.perform(get("/api/v1/matches/code/UNKNOWNBOARD/gameboard"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/matches/code/UNKNOWNBOARD/ropes"))
+                .andExpect(status().isNotFound());
+    }
+
     private void updateManagedUser(int id, String bearer, Authorities authority, String password) throws Exception {
         mvc.perform(put("/api/v1/users/{id}", id).header("Authorization", bearer)
                 .contentType(MediaType.APPLICATION_JSON)
