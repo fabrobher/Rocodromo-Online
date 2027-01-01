@@ -32,7 +32,7 @@ Las pruebas de integración se enfocarán en evaluar la interacción entre los d
 - **JUnit**: Framework de pruebas unitarias.
 - **Jacoco**: Generación de informes de cobertura de código.
 - **Jest**: Framework para pruebas unitarias en javascript.
-- **React-test**: Liberaría para la creación de pruebas unitarias de componentes React.
+- **React Testing Library**: Pruebas de componentes React desde la perspectiva del usuario.
 
 ### 4.2 Entorno de Pruebas
 Las pruebas se ejecutarán en el entorno de desarrollo y, eventualmente, en el entorno de pruebas del servidor de integración continua.
@@ -59,6 +59,33 @@ Las pruebas de [MatchServiceTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Roco
 | HU-18 | `createMatch_returns_created`, `addPlayerToMatch_success`, `startMatch_sets_status_ok` | Los endpoints admiten crear la partida, incorporar a un jugador e iniciar el juego. |
 | HU-19 | [AppNavbar.test.js](../../frontend/src/AppNavbar.test.js) | El enlace al manual es público y aparece junto a **Matches** al iniciar sesión. |
 
+#### Cobertura adicional de regresión
+
+| Historias | Pruebas automatizadas | Resultado esperado |
+| --- | --- | --- |
+| HU-01 | `initializeMatch_generates_sections_holds_and_full_rope_reserve` | Tres niveles, dos tramos por nivel, presas inicializadas y cuatro cuerdas por color con las longitudes reglamentarias. |
+| HU-04 | `addCarabinerToShortestRope_rejects_empty_inventory`, `addCarabinerToShortestRope_rejects_rope_at_carabiner_limit`, `RopeBoard.test.js` | Se rechazan los mosquetones sin existencias o al alcanzar el límite. La interfaz desactiva estas acciones. |
+| HU-06, HU-07, HU-09, HU-12 | `movePlayerToHold_rejects_occupied_hold_without_changing_position`, `movePlayerToHold_ends_turn_after_three_missing_rope_attempts`, `GameboardView.test.js` | Se conserva la posición ante una presa ocupada, se cede el turno al tercer intento sin color y se resaltan únicamente las presas alcanzables. |
+| HU-13, HU-16 | `movePlayerToHold_fall_of_highest_player_automatically_ends_turn` | El líder conserva su presa, devuelve la cuerda utilizada y cede el turno. |
+| HU-17 | `PlayerArea.test.js`, `MatchPlay.test.js` | Se actualizan el jugador activo, el tablero y la reserva tras una acción. Se muestran los errores del servidor y se evitan solicitudes duplicadas. |
+| HU-18 | `addPlayerToMatch_rejects_fifth_player`, `MatchLobby.test.js`, `CreateMatch.test.js`, `MatchListing.test.js` | Se rechaza el quinto jugador, se comprueba la preparación de la sala y la navegación tras la cuenta atrás. |
+| HU-20 a HU-22 | `AccountAccessTests`, `AuthControllerTests`, `AuthServiceTests`, `UserServiceTests`, `UserControllerTests`, `UserListAdmin.test.js` | Registro, autenticación, propiedad del perfil, gestión de usuarios, protección del último administrador y exclusión de contraseñas de las respuestas. |
+| Seguridad y contrato API | `OpenApiContractTests`, `MatchControllerTest` | El contrato OpenAPI y las respuestas de la API reflejan los permisos y las validaciones de las operaciones. |
+
+#### Ejecución y registro de resultados
+
+- Backend (desde la raíz): `./mvnw test` o `./mvnw.cmd test` en Windows. Los informes de Surefire se encuentran en `target/surefire-reports/`.
+- Frontend (desde `frontend/`): `npm test -- --watchAll=false --runInBand`.
+- Registrar el número de pruebas ejecutadas, fallos y errores, y consultar el informe JaCoCo tras generar el paquete. El objetivo del 70% requiere comprobar el informe de cobertura.
+- Las comprobaciones en navegador se registran por separado, con fecha, entorno, resultado observado e incidencias. Una prueba automatizada superada no acredita por sí sola el funcionamiento entre dos equipos físicos.
+
+| Última ejecución automatizada (01/01/2027) | Ejecutadas | Superadas | Fallos y errores |
+| --- | ---: | ---: | ---: |
+| Backend (JUnit 5, Maven) | 109 | 109 | 0 |
+| Frontend (Jest, React Testing Library) | 21 | 21 | 0 |
+
+La cobertura porcentual y la ejecución completa de los casos manuales quedan pendientes de registrar en esta revisión.
+
 ### 5.3 Comprobaciones en navegador
 
 Para los casos multijugador, inicia el backend y el frontend según el [README](../../README.md#puesta-en-marcha-local) y usa dos sesiones independientes. Repite las comprobaciones de interfaz con un ancho de escritorio y uno de móvil.
@@ -73,6 +100,10 @@ Para los casos multijugador, inicia el backend y el frontend según el [README](
 | PF-06. Escalar y resolver errores | HU-06 a HU-09, HU-12 a HU-14 y HU-16 | Verificar la distancia mostrada al pasar el cursor por una presa. Probar una presa ocupada, tres intentos sin el color requerido y una cuerda insuficiente tanto en cabeza como por detrás. Comprobar los mensajes, el relevo o la compensación y la devolución de la cuerda. Con equipo suficiente, encadenar tres movimientos válidos y comprobar el relevo. |
 | PF-07. Revisar la ronda final | HU-10, HU-11 y HU-15 | Plantarse en el tercer nivel y comprobar que el resultado aparece cuando el resto iguala los turnos completados. Verificar con una partida o datos de prueba que, a igualdad de nivel y altura, se muestran varios ganadores. |
 | PF-08. Abrir el listado y reconocer el estado | Interfaz | Pulsar **View matches** desde la portada. Verificar en el listado una partida sin empezar, una en curso y una terminada. Los tres estados muestran texto y colores distintos. |
+| PF-09. Registro y perfil | HU-20, HU-21 | Registrar un jugador, intentar repetir el nombre, cerrar sesión, iniciar sesión y editar el perfil propio. Comprobar que se rechaza el acceso al perfil ajeno. |
+| PF-10. Administración | HU-22 | Iniciar sesión como administrador, crear un jugador y otro administrador, editar una contraseña, modificar un rol y comprobar la protección del último administrador. |
+| PF-11. Red local | HU-23 | Abrir el frontend desde dos equipos de la misma red, entrar con usuarios diferentes, unirse a la misma partida y comprobar la sincronización de turnos, presas y reserva. |
+| PF-12. Contrato API | Seguridad | Abrir Swagger UI, comprobar la especificación JSON y YAML, autenticar una cuenta y probar las operaciones permitidas y rechazadas según su rol y participación. |
 
 ## 6. Criterios de Aceptación
 

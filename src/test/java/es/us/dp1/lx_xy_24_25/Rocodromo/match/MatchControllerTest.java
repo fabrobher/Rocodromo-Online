@@ -246,6 +246,30 @@ class MatchControllerTest {
     }
 
     @Test
+    void addPlayerToMatch_rejects_fifth_player() throws Exception {
+        Match match = new Match();
+        List<Player> players = new ArrayList<>();
+        for (int index = 0; index < 4; index++) {
+            Player player = new Player();
+            player.setUsername("existing" + index);
+            players.add(player);
+        }
+        match.setPlayers(players);
+        when(matchService.getMatchByCode("FULL")).thenReturn(match);
+        User joiningUser = new User();
+        joiningUser.setId(99);
+        joiningUser.setUsername("fifthPlayer");
+        when(userService.findCurrentUser()).thenReturn(joiningUser);
+
+        mockMvc.perform(put("/api/v1/matches/{code}/addPlayer", "FULL"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.message").value("Too many players in the match"));
+
+        org.mockito.Mockito.verify(matchService, org.mockito.Mockito.never()).saveMatch(any());
+    }
+
+
+    @Test
     void initializeAndChangeTurn_endpoints() throws Exception {
         Match m = new Match(); m.setCode("T1");
         addCurrentParticipant(m);

@@ -13,7 +13,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import jakarta.persistence.EntityManager;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
@@ -40,6 +44,12 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.stages.Stage;
 @SpringBootTest
 @Transactional
 class MatchServiceTest {
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private MatchService matchService;
@@ -583,6 +593,40 @@ class MatchServiceTest {
         assertThat(reloadedPlayer.getNumberCarabiners()).isEqualTo(1); // decremented by 1
     }
 
+    @Test
+    void addCarabinerToShortestRope_rejects_empty_inventory() {
+        Match match = createClimbingMatch("NOCARABINER01", 0);
+        Player player = match.getCurrentTurnPlayer();
+        Gameboard gameboard = match.getGameboard();
+        gameboard.getRopes().add(createRope(gameboard, 10.0, 0));
+        gameboard.getRopes().add(createRope(gameboard, 20.0, 0));
+        player.setNumberCarabiners(0);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+
+        assertThatThrownBy(() -> matchService.addCarabinerToShortestRope(match.getCode(), Color.GREEN))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("don't have any carabiners");
+        assertThat(player.getNumberCarabiners()).isZero();
+        assertThat(gameboard.getRopes()).allMatch(rope -> rope.getNumberCarabiners() == 0);
+    }
+
+    @Test
+    void addCarabinerToShortestRope_rejects_rope_at_carabiner_limit() {
+        Match match = createClimbingMatch("CARABINERLIMIT01", 0);
+        Player player = match.getCurrentTurnPlayer();
+        Gameboard gameboard = match.getGameboard();
+        gameboard.getRopes().add(createRope(gameboard, 10.0, 1));
+        gameboard.getRopes().add(createRope(gameboard, 20.0, 0));
+        player.setNumberCarabiners(1);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+
+        assertThatThrownBy(() -> matchService.addCarabinerToShortestRope(match.getCode(), Color.GREEN))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("Limit reached");
+        assertThat(player.getNumberCarabiners()).isEqualTo(1);
+        assertThat(gameboard.getRopes()).anyMatch(rope -> rope.getLength() == 10.0 && rope.getNumberCarabiners() == 1);
+    }
+
 
     // delete Rope
     @Test
@@ -695,6 +739,69 @@ class MatchServiceTest {
         assertThat(player.getClimbsThisTurn()).isZero();
         assertThat(player.getNumberTurns()).isEqualTo(1);
         assertThat(match.getCurrentTurnPlayer()).isEqualTo(nextPlayer);
+    }
+
+    @Test
+    void movePlayerToHold_ends_turn_after_three_missing_rope_attempts() {
+        Match match = createClimbingMatch("FAILTHREE01", 1);
+        Player player = match.getCurrentTurnPlayer();
+        Player nextPlayer = match.getPlayers().get(1);
+        Hold currentHold = createHold("already climbing", 10.0, Color.GREEN);
+        Hold target = createHold("missing color", 20.0, Color.BLUE);
+        currentHold.setIsThereAPlayer(true);
+        currentHold.setOccupiedBy(player);
+        holdRepository.save(currentHold);
+        player.setCurrentHold(currentHold);
+        player.setStartLineCrossed(true);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            int failedAttempt = attempt;
+            assertThatThrownBy(() -> matchService.movePlayerToHold(match.getCode(), player.getUsername(), target.getId()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining(failedAttempt + "/3 failed attempts");
+            assertThat(player.getTotalErrors()).isEqualTo(attempt);
+            assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+        }
+
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            assertThatThrownBy(() -> matchService.movePlayerToHold(match.getCode(), player.getUsername(), target.getId()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("You failed 3 times in a row");
+            assertThat(status.isRollbackOnly()).isFalse();
+        });
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(nextPlayer);
+        assertThat(nextPlayer.getPlayerState()).isEqualTo(PlayerActions.ACTIVE);
+        assertThat(player.getTotalErrors()).isZero();
+        assertThat(player.getRopesInventory()).hasSize(1);
+        entityManager.flush();
+        entityManager.clear();
+        Match reloaded = matchRepository.findById(match.getId()).orElseThrow();
+        assertThat(reloaded.getCurrentTurnPlayer().getId()).isEqualTo(nextPlayer.getId());
+        assertThat(playerRepository.findById(player.getId()).orElseThrow().getTotalErrors()).isZero();
+    }
+
+    @Test
+    void movePlayerToHold_rejects_occupied_hold_without_changing_position() {
+        Match match = createClimbingMatch("OCCUPIED01", 1);
+        Player player = match.getCurrentTurnPlayer();
+        Hold currentHold = createHold("current position", 10.0, Color.GREEN);
+        Hold occupied = createHold("occupied target", 20.0, Color.GREEN);
+        currentHold.setIsThereAPlayer(true);
+        currentHold.setOccupiedBy(player);
+        holdRepository.save(currentHold);
+        occupied.setIsThereAPlayer(true);
+        holdRepository.save(occupied);
+        player.setCurrentHold(currentHold);
+        player.setStartLineCrossed(true);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+
+        assertThatThrownBy(() -> matchService.movePlayerToHold(match.getCode(), player.getUsername(), occupied.getId()))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("already occupied");
+        assertThat(player.getCurrentHold()).isEqualTo(currentHold);
+        assertThat(player.getRopesInventory()).hasSize(1);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
     }
 
     @Test
@@ -1031,6 +1138,75 @@ class MatchServiceTest {
 
         assertThat(reloaded.getPlayerState()).isEqualTo(PlayerActions.PREPARING);
         assertThat(reloadedGb.getRopes()).anyMatch(r -> r.getId().equals(savedShortRope.getId()));
+    }
+
+    @Test
+    void movePlayerToHold_fall_of_highest_player_automatically_ends_turn() {
+        Match match = createClimbingMatch("HIGHESTFALL01", 1);
+        Player player = match.getCurrentTurnPlayer();
+        Player nextPlayer = match.getPlayers().get(1);
+        Hold currentHold = createHold("highest position", 40.0, Color.GREEN);
+        Hold lowerHold = createHold("lower position", 20.0, Color.GREEN);
+        Hold farHold = createHold("out of reach", 60.0, Color.GREEN);
+        currentHold.setIsThereAPlayer(true);
+        currentHold.setOccupiedBy(player);
+        lowerHold.setIsThereAPlayer(true);
+        lowerHold.setOccupiedBy(nextPlayer);
+        holdRepository.save(currentHold);
+        holdRepository.save(lowerHold);
+        player.setCurrentHold(currentHold);
+        player.setStartLineCrossed(true);
+        nextPlayer.setCurrentHold(lowerHold);
+        nextPlayer.setStartLineCrossed(true);
+        Rope usedRope = player.getRopesInventory().get(0);
+        usedRope.setLength(10.0);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+
+        assertThatThrownBy(() -> matchService.movePlayerToHold(match.getCode(), player.getUsername(), farHold.getId()))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("Your turn has ended");
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(nextPlayer);
+        assertThat(player.getPlayerState()).isEqualTo(PlayerActions.WAITING);
+        assertThat(nextPlayer.getPlayerState()).isEqualTo(PlayerActions.ACTIVE);
+        assertThat(match.getGameboard().getRopes()).containsExactly(usedRope);
+        assertThat(player.getRopesInventory()).isEmpty();
+        assertThat(player.getCurrentHold()).isEqualTo(currentHold);
+        assertThat(farHold.getIsThereAPlayer()).isFalse();
+    }
+
+    @Test
+    void initializeMatch_generates_sections_holds_and_full_rope_reserve() {
+        Authorities authority = new Authorities();
+        authority.setAuthority("PLAYER");
+        authority = authoritiesRepository.save(authority);
+
+        User creator = new User();
+        creator.setUsername("generated_board_creator");
+        creator.setPassword("pwd");
+        creator.setAuthority(authority);
+        creator = userRepository.save(creator);
+
+        Match match = matchService.initializeMatch(creator, "Generated board", "GENERATED01", true);
+        Gameboard gameboard = match.getGameboard();
+
+        assertThat(gameboard.getSections()).hasSize(3);
+        assertThat(gameboard.getSections().stream().map(section -> section.getLevel())).containsExactlyInAnyOrder(1, 2, 3);
+        assertThat(gameboard.getSections())
+            .allSatisfy(section -> {
+                assertThat(section.getStageLeft()).isNotNull();
+                assertThat(section.getStageRight()).isNotNull();
+                assertThat(section.getStageLeft().getLevel()).isEqualTo(section.getLevel());
+                assertThat(section.getStageRight().getLevel()).isEqualTo(section.getLevel());
+                assertThat(section.getStageLeft().getHolds()).isNotEmpty();
+                assertThat(section.getStageRight().getHolds()).isNotEmpty();
+            });
+        assertThat(gameboard.getRopes()).hasSize(20);
+        for (Color color : List.of(Color.GREEN, Color.PURPLE, Color.RED, Color.ORANGE, Color.BLUE)) {
+            assertThat(gameboard.getRopes().stream().filter(rope -> rope.getRopeColor() == color)
+                    .map(Rope::getLength)).containsExactlyInAnyOrder(28.65, 38.65, 48.65, 58.65);
+        }
+        assertThat(match.getPlayers()).hasSize(1);
+        assertThat(match.getPlayers().get(0).getCurrentHold().getName()).isEqualTo("START");
     }
     
 
