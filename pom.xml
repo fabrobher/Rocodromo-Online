@@ -11,7 +11,7 @@
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.3.3</version>
 	</parent>
-	<name>DP1 Game Template</name>
+	<name>DP1 Rocodromo Online</name>
 
 	<properties>
 
@@ -40,6 +40,11 @@
 			<name>JAParejo</name>
 			<email>japarejo@gmail.com</email>
 			<url>http://www.isa.us.es</url>
+		</developer>
+		<developer>
+			<name>fabrobher</name>
+			<email>fabian.robledoh@gmail.com</email>
+			<url>https://github.com/fabrobher</url>
 		</developer>
 	</developers>
 
