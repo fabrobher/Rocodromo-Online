@@ -129,4 +129,4 @@ These accounts are available when starting the local environment. You can also c
 - **Frontend.** React 18 with React Router and Bootstrap. [Frontend source code](frontend/src/)
 - **Backend.** Java 17 and Spring Boot 3.3 with a REST API, JWT authentication, and persistence with Spring Data JPA. [Backend source code](src/main/java/)
 - **API.** [Swagger UI (Java)](http://localhost:8080/swagger-ui/index.html) · [Swagger UI (React)](http://localhost:3000/docs) · [OpenAPI JSON](http://localhost:8080/v3/api-docs) · [OpenAPI YAML](http://localhost:8080/v3/api-docs.yaml). Use `POST /api/v1/auth/signin` and paste the token into **Authorize** to test protected operations.
-- **Project documentation.** [Requirements analysis](docs/deliverables/An%C3%A1lisis%20de%20requisitos%20del%20sistema.md) · [System design](docs/deliverables/Dise%C3%B1o%20del%20Sistema.md) · [Test plan](docs/deliverables/Plan%20de%20Pruebas.md)
+- **Project documentation.** [Requirements analysis](docs/deliverables/System%20Requirements%20Analysis.md) · [System design](docs/deliverables/System%20Design.md) · [Test plan](docs/deliverables/Test%20Plan.md)
